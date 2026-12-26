@@ -30,7 +30,8 @@ impl TuiApp {
             M::EditUndo | M::EditRedo | M::EditCut | M::EditCopy | M::EditPaste => {
                 self.handle_edit_menu_action(action)
             }
-            M::ViewZoomIn
+            M::ViewControls
+            | M::ViewZoomIn
             | M::ViewZoomOut
             | M::ViewToggleGrid
             | M::ViewToggleUndoPanel
@@ -158,6 +159,18 @@ impl TuiApp {
     pub(super) fn handle_view_menu_action(&mut self, action: menu::MenuAction) {
         use menu::MenuAction as M;
         match action {
+            M::ViewControls => {
+                use crate::tui::controls::ControlStyle;
+                let style = match self.side_panel.controls {
+                    ControlStyle::Both => ControlStyle::Icons,
+                    ControlStyle::Icons => ControlStyle::Labels,
+                    ControlStyle::Labels => ControlStyle::Both,
+                };
+                self.side_panel.controls = style;
+                self.editor.toolbox.controls = style;
+                let saved = crate::config::config_dir().is_some_and(|dir| style.save(&dir).is_ok());
+                self.ui.menu_bar.set_controls(style, saved, &self.ctx.icons);
+            }
             M::ViewZoomIn => {
                 if self.editor.canvas.zoom_level() < 8 {
                     self.editor.canvas.zoom_in();

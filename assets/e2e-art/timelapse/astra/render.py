@@ -12,6 +12,7 @@ def render(raw, dest):
     marks = json.loads(raw.with_suffix(".marks").read_text())
     t = last = 0
     pending = ""
+    home = str(Path.home())
     end = marks[-1][0] - 0.11
     marker = re.compile(r"\x1b\[\?25(?:l|h\x1b\[\d+;\d+H)")
     cast = dest.with_suffix(".cast")
@@ -46,7 +47,9 @@ def render(raw, dest):
                 while chapter and chapter[0] - 0.08 <= t:
                     event("m", chapter[1], chapter[0] - 0.08)
                     chapter = next(chapters, None)
-                event("o", frame, t)
+                # Save As draws absolute paths. Keep cursor columns intact
+                # while omitting the account name from shared recordings.
+                event("o", frame.replace(home, "~".rjust(len(home))), t)
         if chapter or last < end - 3:
             raise ValueError("Incomplete session")
         event("o", "\x1b[0m", end)
@@ -64,7 +67,7 @@ def render(raw, dest):
                 "--line-height",
                 "1.25",
                 "--text-font-family",
-                "Menlo",
+                "ShureTechMono Nerd Font Mono" if dest.name == "controls" else "Menlo",
                 "--last-frame-duration",
                 "1.2",
                 cast,

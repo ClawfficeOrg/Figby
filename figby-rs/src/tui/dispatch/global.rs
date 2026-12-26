@@ -762,7 +762,19 @@ mod keybind_collision_tests {
                 format!("[N] Discard and {verb}"),
                 "[C] Cancel".to_string(),
             ];
-            for (rect, label) in app.dialogs.quit_confirm_buttons.iter().zip(labels) {
+            let keys = ["file_save", "edit_delete", "dialog_cancel"];
+            for ((rect, label), key) in app
+                .dialogs
+                .quit_confirm_buttons
+                .iter()
+                .zip(labels)
+                .zip(keys)
+            {
+                let icons = app.side_panel.controls.indicators(&app.ctx.icons);
+                let label = match icons.get(key) {
+                    Some(icon) => format!("{icon} {label}"),
+                    None => label,
+                };
                 if rect.width == 0 {
                     continue;
                 }

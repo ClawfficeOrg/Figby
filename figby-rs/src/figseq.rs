@@ -16,6 +16,7 @@ pub enum BakeError {
     FigSeq(FigSeqError),
     /// The source document had no layers to flatten.
     NoLayers,
+    Motion(String),
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -24,6 +25,7 @@ impl std::fmt::Display for BakeError {
         match self {
             BakeError::Figmap(e) => write!(f, "source figmap: {e}"),
             BakeError::FigSeq(e) => write!(f, "{e}"),
+            BakeError::Motion(e) => write!(f, "layer effects: {e}"),
             BakeError::NoLayers => write!(f, "source figmap has no layers to bake"),
         }
     }
@@ -64,7 +66,7 @@ const BAKE_HEIGHT_SCALE: f32 = 0.5;
 /// blocks rasterized, lighting applied with the document's palette), so what
 /// plays back is what you saw.
 ///
-/// A figmap with no timeline frames bakes to a one-frame sequence.
+/// Without a timeline, sample the longest visible effect or emit one still frame.
 ///
 /// `playback` carries the two end-of-playback behaviours a sequence can ask for.
 /// Neither is inferable from a figmap, so the caller chooses them (`--loop` and
@@ -127,53 +129,40 @@ pub fn bake_figmap(
 
     let has_timeline = timeline.as_ref().is_some_and(|tl| !tl.frames.is_empty());
 
-    if has_timeline {
-        let tl = timeline.expect("checked above");
-        let mut scene = Scene {
-            lights: lights.clone(),
-        };
-        scene.ensure_ambient();
-
-        let ts = TimelineState {
-            fps: tl.fps,
-            frames: tl.frames,
-            layer_names: layers.layers.iter().map(|l| l.name.clone()).collect(),
-            ..TimelineState::default()
-        };
-
-        let lighting_ctx = LightingContext {
-            base_scene: &scene,
-            light_keyframes: &tl.light_keyframes,
-            lut: &lut,
-            layer_stack: &layers,
-            max_shadow_distance: BAKE_MAX_SHADOW_DISTANCE,
-            height_scale: BAKE_HEIGHT_SCALE,
-            palette_rgb_to_swatch: &rgb_to_swatch,
-            swatch_data: &swatch_data,
-        };
-
-        let frames = export::capture_timeline_frames(&ts, &layers, w, h, Some(&lighting_ctx));
-        let delays: Vec<u16> = ts.frames.iter().map(|f| f.delay).collect();
-        let seq = FigSeqFile::new(
-            w,
-            h,
-            frames,
-            Some(&delays),
-            playback.loop_enabled,
-            playback.hold_last_frame_cs,
-        );
-        if let Some(p) = out_path {
-            save_figseq(&seq, p)?;
-        }
-        Ok(seq)
+    let lit = has_timeline || !lights.is_empty();
+    let mut scene = Scene { lights };
+    scene.ensure_ambient();
+    let mut ts = TimelineState::default();
+    let mut keys = Vec::new();
+    if let Some(tl) = timeline {
+        ts.fps = tl.fps;
+        ts.frames = tl.frames;
+        ts.layer_names = layers.layers.iter().map(|l| l.name.clone()).collect();
+        keys = tl.light_keyframes;
+    }
+    let lighting_ctx = LightingContext {
+        base_scene: &scene,
+        light_keyframes: &keys,
+        lut: &lut,
+        layer_stack: &layers,
+        max_shadow_distance: BAKE_MAX_SHADOW_DISTANCE,
+        height_scale: BAKE_HEIGHT_SCALE,
+        palette_rgb_to_swatch: &rgb_to_swatch,
+        swatch_data: &swatch_data,
+    };
+    let (frames, delays) = if let Some(bake) =
+        export::MotionBake::new(&layers, &ts, export::MOTION_FPS).map_err(BakeError::Motion)?
+    {
+        let motion = bake.render(&layers, &ts, lit.then_some(&lighting_ctx));
+        (motion.frames, Some(motion.delays))
+    } else if has_timeline {
+        (
+            export::capture_timeline_frames(&ts, &layers, w, h, Some(&lighting_ctx)),
+            Some(ts.frame_delays()),
+        )
     } else {
-        // Static document: one frame, lighting applied if lights were saved.
         let mut buf: CanvasBuffer = layers.composite();
-        if !lights.is_empty() {
-            let mut scene = Scene {
-                lights: lights.clone(),
-            };
-            scene.ensure_ambient();
+        if lit {
             buf = crate::tui::components::canvas::shade_composited(
                 &buf,
                 &layers,
@@ -192,19 +181,20 @@ pub fn bake_figmap(
                     .collect()
             })
             .collect();
-        let seq = FigSeqFile::new(
-            w,
-            h,
-            vec![cells],
-            None,
-            playback.loop_enabled,
-            playback.hold_last_frame_cs,
-        );
-        if let Some(p) = out_path {
-            save_figseq(&seq, p)?;
-        }
-        Ok(seq)
+        (vec![cells], None)
+    };
+    let seq = FigSeqFile::new(
+        w,
+        h,
+        frames,
+        delays.as_deref(),
+        playback.loop_enabled,
+        playback.hold_last_frame_cs,
+    );
+    if let Some(p) = out_path {
+        save_figseq(&seq, p)?;
     }
+    Ok(seq)
 }
 
 #[cfg(test)]

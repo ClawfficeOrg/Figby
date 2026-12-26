@@ -16,6 +16,7 @@ use std::time::Instant;
 pub mod brush;
 pub mod canvas;
 pub mod components;
+pub mod controls;
 pub mod dialogs;
 pub mod documents;
 pub mod events;
@@ -114,7 +115,7 @@ impl TuiApp {
                 self.dialogs.recent_files.list(),
                 env!("CARGO_PKG_VERSION"),
                 &self.ctx.theme,
-                &self.ctx.icons,
+                self.side_panel.controls.indicators(&self.ctx.icons),
             );
 
             if let Some(ref mut welcome_fx) = self.welcome.fx {
@@ -148,6 +149,8 @@ impl TuiApp {
         // Single-pass layout computation; the mouse handlers recompute the
         // same layout through `frame_layout`. The toolbox column is hidden
         // in the font editor outside the glyph character editor.
+        self.editor.toolbox.controls = self.side_panel.controls;
+        self.editor.layer_panel.controls = self.side_panel.controls;
         let fl = self.frame_layout(frame.area());
         {
             let l = &mut self.frame.effects.layout;
@@ -218,7 +221,7 @@ impl TuiApp {
                     0,
                     0,
                     &self.ctx.throbber.render_string(),
-                    &self.ctx.icons,
+                    self.side_panel.controls.indicators(&self.ctx.icons),
                     &self.ctx.theme,
                 )
                 .with_canvas_size(
@@ -260,8 +263,9 @@ impl TuiApp {
                 }
                 let kind = self.documents[i].kind;
                 let icon = self
-                    .ctx
-                    .icons
+                    .side_panel
+                    .controls
+                    .indicators(&self.ctx.icons)
                     .get(kind.icon_key())
                     .map(|s| s.as_str())
                     .unwrap_or("");
@@ -389,6 +393,7 @@ impl TuiApp {
                     .map(|p| p.is_looping())
                     .unwrap_or(self.animation.loop_enabled);
                 self.animation.transport_rects = timeline::render_transport_bar(
+                    &self.side_panel,
                     frame,
                     toolbar_area,
                     playing,
@@ -462,7 +467,7 @@ impl TuiApp {
                 self.editor.layer_stack.len() as u8,
                 self.editor.undo.history_len(),
                 &self.ctx.throbber.render_string(),
-                &self.ctx.icons,
+                self.side_panel.controls.indicators(&self.ctx.icons),
                 &self.ctx.theme,
             )
             .with_canvas_size(

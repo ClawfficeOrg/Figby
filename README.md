@@ -32,9 +32,9 @@ Original C source lives in `c-figlet/` for reference; the Rust port lives in
   bounce), onion skinning, animated GIF import with real per-frame timing,
   a clickable play/pause/stop/loop transport bar, and GIF/APNG/ANSI
   export.
-- [Layer FX](#layer-effects-in-the-image-editor) previews a TachyonFX preset
-  or an edited F9 graph on the selected image layer. Save the effect with
-  the Figmap and replay it from the inspector.
+- [Layer FX](#layer-effects-in-the-image-editor) plays saved TachyonFX presets
+  and edited F9 graphs on one layer or several at once. Bake the result into
+  GIF, APNG, animated ANSI or Figseq.
 - `--play <file.gif>`: play an animated GIF fullscreen in the terminal, then
   exit — no TUI required. Scales to fit the terminal by default (or to
   `--play-width <N>` columns), so GIFs larger than the terminal — or larger
@@ -48,7 +48,7 @@ Original C source lives in `c-figlet/` for reference; the Rust port lives in
   back with `--play`. A `.figmap` is a project (layers, keyframes, lights,
   editable text blocks); a `.figseq` is what is left once you stop editing.
   Baking includes static lighting that `--play` on a Figmap ignores unless
-  the document has light *keyframes*. Live Layer FX previews are excluded. Roughly 10x smaller than
+  the document has light *keyframes*. It also samples visible Layer FX. A single baked frame can be roughly 10x smaller than
   the figmap it came from (a 76×26 frame: ~270 KB → ~18 KB), and a one-frame
   sequence prints through a pipe like any other figlet render. `--loop` and
   `--hold-last <SECONDS>` set the sequence's repeat and end-of-playback hold —
@@ -104,10 +104,19 @@ Default font directory is `/usr/share/figlet`. Use `-d <path>` or
 Run `figby` with no arguments in a terminal (or `figby --tui`) to open the
 editor.
 
-**Icons need a [Nerd Font](https://www.nerdfonts.com/).** Drawer tabs have
-text labels. To use plain ASCII for the toolbox and layer icons,
-set `FIGBY_ICONS=ascii`, or put `icons = "ascii"` under `[tui]` in the
-config file. The environment variable wins over the config file.
+Use **View → Cycle Controls** to switch from **Both** (default) to **Icons**,
+**Labels** and back. The menu shows the current choice. It applies to the
+toolbox, Tools menu, shortcut strip, drawer tabs, layer buttons, Layer FX,
+script playback, Rasterize and timeline transport. The inspector shows the
+focused action when you Tab through icons. Destructive confirmations keep
+their wording in every mode. [Watch the three layouts](assets/e2e-art/timelapse/astra/controls.mp4).
+
+For glyphs, select a [Nerd Font](https://www.nerdfonts.com/) in your terminal.
+For plain abbreviations, set `FIGBY_ICONS=ascii` or use `icons = "ascii"`
+under `[tui]` in `config.toml`. The environment variable takes priority.
+Set `controls = "icons"`, `"labels"` or `"both"` in the same section for the
+initial layout. A saved View choice in `control-style` beside `config.toml`
+takes priority. An asterisk in the menu indicates an unsaved choice.
 
 ### Astra welcome screen
 
@@ -150,10 +159,30 @@ timeline or increase the terminal height.
   select the layer and press **Play**. The [harbour example](assets/e2e-art/timelapse/astra/harbour-motion.figmap)
   has an edited sweep attached to the FIGBY layer.
 
-Preview animates one selected layer at a time. Graph regions map to that
-layer's occupied bounds, up to 65,535 cells and 128 graph nodes. Masking,
-blending, lighting and live particles still apply. The underlying cells,
-timeline frames and baked exports stay unchanged.
+**Play** previews the selected layer. **Play all** (shown as **All** in
+compact layouts) starts the visible effects together. Switch layers as they
+run. Each layer keeps its own speed and loop setting. A finished one-shot
+returns to its original pixels. Graph regions use the occupied area of the
+layer, up to 65,535 cells and 128 nodes. Masks and blending apply after the
+effects. Playback leaves the drawing and timeline snapshots intact.
+
+Press **Ctrl+E**, then **T** to choose APNG, GIF or ANSI before typing the
+path. For GIF and APNG, **F** changes the sampling rate and **P** previews
+the result. Baking starts at time zero even when the inspector is stopped.
+Without a timeline, the longest effect sets the duration. Shorter loops may
+restart mid-cycle when the exported file repeats. Timeline holds are split
+into samples that preserve each hold's total duration. Layer FX export
+defaults to 25 fps and allows up to 1,500 frames or four million total cells,
+whichever comes first. PNG and text exports stay still.
+
+[Watch the recording](assets/e2e-art/timelapse/astra/ensemble.mp4) or open
+[the three-layer animation](assets/e2e-art/timelapse/astra/harbour-ensemble.figmap).
+To bake a looping terminal animation from the repository root, run
+
+```sh
+figby-rs/target/debug/figby bake assets/e2e-art/timelapse/astra/harbour-ensemble.figmap -o harbour.figseq --loop
+figby-rs/target/debug/figby --play harbour.figseq
+```
 
 ### Config file
 
@@ -378,7 +407,7 @@ Active development — a safe, idiomatic Rust FIGlet port that has grown into
 a full ASCII-art TUI editor.
 
 Run `figby -v` to check the installed release. The Cargo package version
-(currently `6.5.0`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
+(currently `6.6.0`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
 milestone markers for the animation-editor line, not package versions — the
 package continued on the `6.0.x` hardening line after `7.0.0-rc.1`.
 

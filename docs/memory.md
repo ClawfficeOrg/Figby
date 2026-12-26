@@ -15,3 +15,13 @@ editable harbour, its baked frame, and the MCP inputs for each take.
 A layer keeps its optional effect settings in the Figmap. The image editor
 owns the temporary preview. Only explicit playback or an edit starts it.
 F9 snapshots remain independent of the graph editor's working copy.
+
+## Multilayer playback and control styles
+
+Layer FX uses a shared clock for visible tracks. Timeline playback and
+animated export sample the same tracks. Source indices map subdivision
+frames back to their original timeline poses. The ensemble and controls
+takes in `assets/e2e-art/timelapse/astra` exercise the editor via MCP.
+
+The View menu remembers the control style beside the config file. The icon
+set determines the glyphs independently of caption style.

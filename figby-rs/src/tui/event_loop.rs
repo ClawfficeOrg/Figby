@@ -114,7 +114,7 @@ impl TuiApp {
                     if player.is_playing() {
                         let elapsed = now.saturating_duration_since(self.frame.last_draw_time);
                         let advanced = player.advance(elapsed);
-                        self.animation.timeline_state.current_frame = player.current_frame();
+                        self.animation.timeline_state.current_frame = player.source_frame();
                         if advanced > 0 {
                             self.frame.force_full_redraw = true;
                         }

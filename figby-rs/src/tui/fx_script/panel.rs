@@ -11,14 +11,14 @@ use ratatui::Frame;
 
 use super::presets;
 use super::runtime::FxRuntime;
-use crate::tui::theme::Theme;
+use crate::tui::SidePanel;
 
 /// Rows above the first effect row: script name, hint, blank.
 const HEADER_ROWS: u16 = 3;
-/// `[▶]` at column 1, `[■]` at column 5, name from column 9.
+/// Reserve room for both the glyph and caption in each mode.
 const PLAY_X: u16 = 1;
-const STOP_X: u16 = 5;
-const BUTTON_W: u16 = 3;
+const BUTTON_W: u16 = 6;
+const STOP_X: u16 = PLAY_X + BUTTON_W + 1;
 
 /// A click on the Effects tab.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,7 +54,12 @@ pub fn hit(rt: &FxRuntime, area: Rect, x: u16, y: u16) -> Option<FxPanelHit> {
 }
 
 /// Draw the tab into its content `area`.
-pub fn render(frame: &mut Frame<'_>, area: Rect, theme: &Theme, rt: Option<&FxRuntime>) {
+pub fn render(frame: &mut Frame<'_>, area: Rect, panel: &SidePanel, rt: Option<&FxRuntime>) {
+    let theme = &panel.theme;
+    let button = |key: &str, ascii: &str, name: &str| {
+        let icon = panel.icons.get(key).map_or(ascii, String::as_str);
+        panel.controls.button(icon, name, name, BUTTON_W)
+    };
     let dim = Style::default().fg(theme.general.secondary);
     let strong = Style::default()
         .fg(theme.general.primary)
@@ -91,9 +96,17 @@ pub fn render(frame: &mut Frame<'_>, area: Rect, theme: &Theme, rt: Option<&FxRu
                 };
                 lines.push(Line::from(vec![
                     Span::raw(" "),
-                    Span::styled("[▶]", Style::default().fg(theme.general.primary)),
+                    Span::styled(
+                        button("timeline_play", ">", "Play"),
+                        Style::default()
+                            .fg(theme.general.primary)
+                            .bg(theme.menu.dropdown_bg),
+                    ),
                     Span::raw(" "),
-                    Span::styled("[■]", dim),
+                    Span::styled(
+                        button("timeline_stop", "#", "Stop"),
+                        dim.bg(theme.menu.dropdown_bg),
+                    ),
                     Span::raw(" "),
                     Span::styled(e.name.clone(), name_style),
                     Span::styled(format!(" {}", e.trigger.label()), dim),
@@ -134,7 +147,14 @@ mod tests {
     fn text(rt: Option<&FxRuntime>, area: Rect) -> Vec<String> {
         let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();
         terminal
-            .draw(|f| render(f, area, &Theme::default(), rt))
+            .draw(|f| {
+                render(
+                    f,
+                    area,
+                    &SidePanel::new(Default::default(), Default::default()),
+                    rt,
+                )
+            })
             .unwrap();
         let buf = terminal.backend().buffer();
         (0..area.height)
@@ -151,14 +171,14 @@ mod tests {
         let intro_y = rows.iter().position(|r| r.contains("intro")).unwrap() as u16;
         let spin_y = rows.iter().position(|r| r.contains("spin")).unwrap() as u16;
         assert!(
-            rows[intro_y as usize].contains("[▶] [■] intro on_open"),
+            rows[intro_y as usize].contains("> Play # Stop intro on_open"),
             "{rows:?}"
         );
         assert!(rows[spin_y as usize].contains("loop"));
         assert_eq!(hit(&rt, area, 2, intro_y), Some(FxPanelHit::Play(0)));
-        assert_eq!(hit(&rt, area, 6, spin_y), Some(FxPanelHit::Stop(1)));
+        assert_eq!(hit(&rt, area, STOP_X, spin_y), Some(FxPanelHit::Stop(1)));
         assert_eq!(
-            hit(&rt, area, 12, intro_y),
+            hit(&rt, area, STOP_X + BUTTON_W, intro_y),
             None,
             "the name is not a button"
         );

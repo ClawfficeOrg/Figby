@@ -262,27 +262,49 @@ impl TuiApp {
 
         // Export dialog active: dispatch all keys to it
         if self.dialogs.export_dialog.active {
+            let prev_fps = self.dialogs.export_dialog.fps;
             let prev_format = self.dialogs.export_dialog.format;
             let prev_len = self.dialogs.export_dialog.path_buffer.len();
             self.dialogs.export_dialog.handle_key(code);
             let closed_by_esc =
                 code == KeyCode::Esc && self.dialogs.export_dialog.path_buffer.len() < prev_len;
-            // If format changed to an animated format and timeline has frames,
-            // populate timeline data. Skip this if frame_delays already
-            // matches the frame count — that means timing is already sitting
-            // there (e.g. an FPS-preset override during this session), and
-            // re-deriving would clobber it. Per-frame delays come from the
-            // frames themselves (F-26).
-            let count = self.animation.timeline_state.frames.len();
-            if (self.dialogs.export_dialog.format == export::ExportMode::Gif
-                || self.dialogs.export_dialog.format == export::ExportMode::Apng
-                || self.dialogs.export_dialog.format == export::ExportMode::Ansi)
-                && prev_format != self.dialogs.export_dialog.format
-                && count > 0
-                && self.dialogs.export_dialog.frame_delays.len() != count
+            let dialog = &self.dialogs.export_dialog;
+            if dialog.format.supports_animation()
+                && (prev_format != dialog.format || prev_fps != dialog.fps)
             {
                 let ts = &self.animation.timeline_state;
-                self.dialogs.export_dialog.set_timeline_from_timeline(ts);
+                let fps = dialog.sampling_fps();
+                let baked;
+                let stack = if self.editor.text_tool.blocks.is_empty() {
+                    &self.editor.layer_stack
+                } else {
+                    baked = self.layer_stack_with_text_baked();
+                    &baked
+                };
+                let dialog = &mut self.dialogs.export_dialog;
+                match export::MotionBake::new(stack, ts, fps) {
+                    Ok(Some(bake)) => {
+                        dialog.motion = true;
+                        dialog.timeline_available = true;
+                        dialog.fps = fps;
+                        dialog.frame_delays = bake.delays;
+                        dialog.preview_frame = 0;
+                        dialog.error_message.clear();
+                    }
+                    Ok(None) => {
+                        // Preserve imported or manually overridden delays.
+                        if !ts.frames.is_empty() && dialog.frame_delays.len() != ts.frames.len() {
+                            dialog.set_timeline_from_timeline(ts);
+                        }
+                    }
+                    Err(e) => {
+                        dialog.motion = true;
+                        dialog.timeline_available = true;
+                        dialog.fps = fps;
+                        dialog.frame_delays.clear();
+                        dialog.error_message = e;
+                    }
+                }
             }
             if self.dialogs.export_dialog.play_requested {
                 self.dialogs.export_dialog.play_requested = false;

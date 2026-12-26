@@ -221,10 +221,24 @@ impl TuiApp {
             let can_save = self.can_save_now();
             // Each button is its full label; the whole label is the hit
             // box and the hover highlight, like the welcome screen rows.
-            let labels: [Option<String>; 3] = [
-                can_save.then(|| format!("[Y] Save and {proceed_label}")),
-                Some(format!("[N] Discard and {proceed_label}")),
-                Some("[C] Cancel".to_string()),
+            // Retain hotkeys and the consequences of destructive choices.
+            use unicode_width::UnicodeWidthStr;
+            let decorate = |key: &str, label: String| match self
+                .side_panel
+                .controls
+                .indicators(&self.ctx.icons)
+                .get(key)
+            {
+                Some(icon) => format!("{icon} {label}"),
+                None => label,
+            };
+            let labels = [
+                can_save.then(|| decorate("file_save", format!("[Y] Save and {proceed_label}"))),
+                Some(decorate(
+                    "edit_delete",
+                    format!("[N] Discard and {proceed_label}"),
+                )),
+                Some(decorate("dialog_cancel", "[C] Cancel".to_string())),
             ];
             const LEAD: &str = "  ";
             const GAP: &str = "   ";
@@ -232,7 +246,7 @@ impl TuiApp {
                 + labels
                     .iter()
                     .flatten()
-                    .map(|l| l.len() + GAP.len())
+                    .map(|l| l.width() + GAP.len())
                     .sum::<usize>()
                 - GAP.len()) as u16;
             let w = (hint_len + 4).min(area.width);
@@ -281,11 +295,11 @@ impl TuiApp {
                 rects[i] = Rect {
                     x: inner.x + col,
                     y: inner.y + 3,
-                    width: label.len() as u16,
+                    width: label.width() as u16,
                     height: 1,
                 }
                 .intersection(inner);
-                col += label.len() as u16;
+                col += label.width() as u16;
             }
             let lines = vec![
                 Line::from(""),

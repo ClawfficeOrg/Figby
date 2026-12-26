@@ -232,6 +232,41 @@ impl TuiApp {
         self.frame.dirty = true;
     }
 
+    pub(super) fn capture_motion(
+        &self,
+        stack: &crate::tui::layers::LayerStack,
+        fps: u8,
+    ) -> Result<Option<export::MotionFrames>, String> {
+        let ts = &self.animation.timeline_state;
+        let Some(bake) = export::MotionBake::new(stack, ts, fps)? else {
+            return Ok(None);
+        };
+        let swatches = self.palette_editor.lighting_swatches();
+        let lighting = self
+            .lighting
+            .scene
+            .as_ref()
+            .map(|scene| export::LightingContext {
+                base_scene: scene,
+                light_keyframes: &self.lighting.light_keyframes,
+                lut: &self.lighting.lut,
+                layer_stack: stack,
+                max_shadow_distance: self.lighting.max_shadow_distance,
+                height_scale: self.lighting.height_scale,
+                palette_rgb_to_swatch: &self.ctx.palette_rgb_to_swatch,
+                swatch_data: &swatches,
+            });
+        let mut motion = bake.render(stack, ts, lighting.as_ref());
+        if self.animation.emitter_active {
+            self.overlay_emitter_particles(
+                &mut motion.frames,
+                fps,
+                Some((&motion.sources, &motion.delays)),
+            );
+        }
+        Ok(Some(motion))
+    }
+
     pub(crate) fn perform_export(&mut self) {
         if self.ctx.throbber.is_active() {
             return;
@@ -257,8 +292,8 @@ impl TuiApp {
         let path_buf = std::path::PathBuf::from(&self.dialogs.export_dialog.path_buffer);
         let export_layers = self.dialogs.export_dialog.export_layers;
         let use_transparency = self.dialogs.export_dialog.use_transparency;
-        let timeline_available = self.dialogs.export_dialog.timeline_available;
-        let frame_delays = self.dialogs.export_dialog.frame_delays.clone();
+        let mut timeline_available = self.dialogs.export_dialog.timeline_available;
+        let mut frame_delays = self.dialogs.export_dialog.frame_delays.clone();
         let loop_count = self.dialogs.export_dialog.loop_count;
         let layer_stack = if export_layers {
             Some(self.editor.layer_stack.clone())
@@ -284,10 +319,23 @@ impl TuiApp {
                 baked_stack = self.layer_stack_with_text_baked();
                 &baked_stack
             };
-        let frames: Vec<Vec<Vec<canvas::CanvasCell>>> = if (format
-            == crate::tui::export::ExportMode::Gif
-            || format == crate::tui::export::ExportMode::Apng
-            || format == crate::tui::export::ExportMode::Ansi)
+        let motion = if format.supports_animation() {
+            match self.capture_motion(layer_stack_ref, self.dialogs.export_dialog.sampling_fps()) {
+                Ok(motion) => motion,
+                Err(e) => {
+                    self.dialogs.export_dialog.active = true;
+                    self.dialogs.export_dialog.error_message = e;
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+        let frames = if let Some(motion) = motion {
+            timeline_available = true;
+            frame_delays = motion.delays;
+            motion.frames
+        } else if format.supports_animation()
             && timeline_available
             && !self.animation.timeline_state.frames.is_empty()
         {

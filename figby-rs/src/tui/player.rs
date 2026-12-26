@@ -30,6 +30,7 @@ pub struct AnimationPlayer {
     /// When present, `advance()` uses the current frame's own delay, so
     /// GIF-imported variable timing survives playback (GPT review F-26).
     frame_delays: Option<Vec<u16>>,
+    pub(crate) source_indices: Vec<usize>,
     current_frame: Cell<usize>,
     playing: Cell<bool>,
     loop_: Cell<bool>,
@@ -60,6 +61,7 @@ impl AnimationPlayer {
             frames,
             fps,
             frame_delays: None,
+            source_indices: Vec::new(),
             current_frame: Cell::new(0),
             playing: Cell::new(false),
             loop_: Cell::new(false),
@@ -204,6 +206,11 @@ impl AnimationPlayer {
             .map(|row| row.len())
             .unwrap_or(0);
         (w as u16, h.saturating_add(1) as u16)
+    }
+
+    pub(crate) fn source_frame(&self) -> usize {
+        let i = self.current_frame();
+        self.source_indices.get(i).copied().unwrap_or(i)
     }
 
     pub fn current_frame(&self) -> usize {

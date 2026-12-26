@@ -308,6 +308,12 @@ checklist) — don't batch multiple tasks into one unverified pass.
 - [x] `8.7.2` Refresh editor controls, add a layer thumbnail and let Props
   attach TachyonFX presets or a snapshot of the F9 graph to an image layer.
 
+- [x] `8.7.3` Play visible Layer FX together, bake animated exports and
+  record a multilayer session in Figby.
+
+- [x] `8.7.4` Complete tool icons, add persistent icon, label and combined
+  layouts for editor controls and record the switcher.
+
 ## Verification
 
 - Run `cargo build`, `cargo test`, `cargo clippy`, `cargo fmt` after every

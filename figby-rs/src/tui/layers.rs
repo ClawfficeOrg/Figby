@@ -707,14 +707,16 @@ impl LayerStack {
     }
 
     pub fn composite(&self) -> CanvasBuffer {
-        self.composite_inner(None)
+        self.composite_frame(None, |_, _| None)
     }
 
-    pub(crate) fn composite_with(&self, index: usize, preview: &CanvasBuffer) -> CanvasBuffer {
-        self.composite_inner(Some((index, preview)))
-    }
-
-    fn composite_inner(&self, preview: Option<(usize, &CanvasBuffer)>) -> CanvasBuffer {
+    /// Process each source before masks, keyframe transforms and blending.
+    /// Only one temporary layer needs to be in memory at any given time.
+    pub(crate) fn composite_frame(
+        &self,
+        frame: Option<(&super::timeline::TimelineState, usize)>,
+        mut process: impl FnMut(usize, &CanvasBuffer) -> Option<CanvasBuffer>,
+    ) -> CanvasBuffer {
         if self.layers.is_empty() {
             return CanvasBuffer::new(1, 1);
         }
@@ -725,14 +727,36 @@ impl LayerStack {
             if !layer.visible {
                 continue;
             }
-            let source = match preview {
-                Some((index, buf)) if index == i => buf,
+            let source = match frame {
+                Some((ts, n)) if !ts.frames[n].document_state.is_empty() => {
+                    let Some(buf) = ts.frames[n].document_state.get(i) else {
+                        continue;
+                    };
+                    buf
+                }
                 _ => &layer.buffer,
             };
-            let opacity = layer.opacity;
-            let blend_mode = layer.blend_mode;
-            for y in 0..h.min(source.height()) {
-                for x in 0..w.min(source.width()) {
+            let animated = process(i, source);
+            let source = animated.as_ref().unwrap_or(source);
+            let props = frame.and_then(|(ts, n)| {
+                ts.frames
+                    .iter()
+                    .any(|f| f.layer_keyframes.get(i).is_some_and(Option::is_some))
+                    .then(|| ts.get_interpolated_properties(n, i))
+            });
+            let (ox, oy) = props.map_or((0, 0), |p| p.position_offset);
+            let opacity = props.map_or(layer.opacity, |p| p.opacity);
+            let blend_mode = props.map_or(layer.blend_mode, |p| p.blend_mode);
+            for y in 0..source.height() {
+                let by = (y as isize + oy as isize) as usize;
+                if by >= h {
+                    continue;
+                }
+                for x in 0..source.width() {
+                    let bx = (x as isize + ox as isize) as usize;
+                    if bx >= w {
+                        continue;
+                    }
                     if let Some(top) = source.get(x, y) {
                         if top.ch == ' ' && top.fg.is_none() && top.bg.is_none() {
                             continue;
@@ -747,16 +771,16 @@ impl LayerStack {
                             }
                         }
                         if opacity == 255 && blend_mode == BlendMode::Normal {
-                            result.set(x, y, *top);
+                            result.set(bx, by, *top);
                         } else if opacity > 0 {
-                            let bottom = result.get(x, y).copied().unwrap_or_default();
+                            let bottom = result.get(bx, by).copied().unwrap_or_default();
                             let blended_fg = blend_mode_color(top.fg, bottom.fg, blend_mode);
                             let blended_bg = blend_mode_color(top.bg, bottom.bg, blend_mode);
                             let final_fg = blend_colors(blended_fg, bottom.fg, opacity);
                             let final_bg = blend_colors(blended_bg, bottom.bg, opacity);
                             result.set(
-                                x,
-                                y,
+                                bx,
+                                by,
                                 super::canvas::CanvasCell {
                                     ch: top.ch,
                                     fg: final_fg,
@@ -968,6 +992,7 @@ struct LayerDrag {
 pub struct LayerPanel {
     pub scroll: u16,
     pub theme: Theme,
+    pub controls: super::controls::ControlStyle,
     pub icons: std::collections::BTreeMap<String, String>,
     drag: Option<LayerDrag>,
     /// Extra layers picked with Ctrl+click (or Shift+click); the Group
@@ -990,6 +1015,7 @@ impl LayerPanel {
         Self {
             scroll: 0,
             theme: Theme::default(),
+            controls: Default::default(),
             icons: std::collections::BTreeMap::new(),
             drag: None,
             selected: std::collections::BTreeSet::new(),
@@ -1364,11 +1390,12 @@ impl LayerPanel {
             let mut bx = inner_x;
             let mut spans: Vec<Span> = Vec::new();
             for (action, icon, label) in buttons {
-                let text = if btn_w >= 7 {
-                    format!(" {icon} {label}")
+                let short = if action == LayerButton::Link {
+                    "Lnk"
                 } else {
-                    format!("{:^n$}", label, n = btn_w as usize)
+                    label
                 };
+                let text = self.controls.button(icon, label, short, btn_w);
                 let rect = Rect {
                     x: bx,
                     y: inner_y,
@@ -1545,13 +1572,13 @@ impl LayerPanel {
                     } else {
                         ""
                     };
+                    let icons = self.controls.indicators(&self.icons);
                     let vis_key = if layer.visible {
                         "layer_visibility_on"
                     } else {
                         "layer_visibility_off"
                     };
-                    let vis_icon = self
-                        .icons
+                    let vis_icon = icons
                         .get(vis_key)
                         .map(|s| s.as_str())
                         .unwrap_or(if layer.visible { "V" } else { "_" });
@@ -1561,16 +1588,14 @@ impl LayerPanel {
                     } else {
                         "layer_unlock"
                     };
-                    let lock_icon = self
-                        .icons
+                    let lock_icon = icons
                         .get(lock_key)
                         .map(|s| s.as_str())
                         .unwrap_or(if layer.locked { "L" } else { "U" });
 
                     let opa_pct = (layer.opacity as f32 / 255.0 * 100.0).round() as u8;
                     let link_suffix = if layer.link.is_some() {
-                        let link = self
-                            .icons
+                        let link = icons
                             .get("layer_link")
                             .map(|s| s.as_str())
                             .unwrap_or("\u{1f517}");
@@ -1588,7 +1613,7 @@ impl LayerPanel {
                             vis_icon,
                             lock_icon,
                             opa_pct,
-                            self.icons
+                            icons
                                 .get(layer.blend_mode.icon_key())
                                 .map(|s| s.as_str())
                                 .unwrap_or(layer.blend_mode.display_name()),

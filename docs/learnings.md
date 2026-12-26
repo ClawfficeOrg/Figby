@@ -18,3 +18,13 @@ focus. Enter on a focused button must run before keyboard paint. Apply the
 effect to occupied cells before blending to preserve holes, masks and layers
 above the target. Applying a shader to the final bounding rectangle would
 also change the background.
+
+## Animated export and button geometry
+
+Round cumulative centisecond boundaries within each timeline hold. Rounding
+each sample delay separately changes the animation length. Test Figseq cells
+against live playback using a deterministic shader.
+
+Measure terminal columns for both painting and hit testing. A Nerd Font
+glyph can occupy several UTF-8 bytes in a single column. Pin the control
+style in recordings that use absolute mouse positions.

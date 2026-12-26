@@ -1191,19 +1191,20 @@ impl FxGraph {
             return 0;
         };
         let kids = node.children.iter().map(|&c| self.duration_of(c));
+        let sum = || kids.clone().fold(0u64, u64::saturating_add);
         let kind = self.resolved_kind(id).unwrap_or_else(|| node.kind.clone());
         match &kind {
             FxNodeKind::Effect { effect } => effect.duration_ms(),
-            FxNodeKind::Sequence => kids.sum(),
+            FxNodeKind::Sequence => sum(),
             FxNodeKind::Parallel => kids.max().unwrap_or(0),
-            FxNodeKind::Repeat { times } => kids.sum::<u64>().saturating_mul(u64::from(*times)),
-            FxNodeKind::PingPong => kids.sum::<u64>().saturating_mul(2),
-            FxNodeKind::Delay { ms } => kids.sum::<u64>() + u64::from(*ms),
+            FxNodeKind::Repeat { times } => sum().saturating_mul(u64::from(*times)),
+            FxNodeKind::PingPong => sum().saturating_mul(2),
+            FxNodeKind::Delay { ms } => sum().saturating_add(u64::from(*ms)),
             FxNodeKind::ProlongStart { timer } | FxNodeKind::ProlongEnd { timer } => {
-                kids.sum::<u64>() + u64::from(timer.ms)
+                sum().saturating_add(u64::from(timer.ms))
             }
             FxNodeKind::FreezeAt { .. } | FxNodeKind::Area { .. } | FxNodeKind::Filter { .. } => {
-                kids.sum()
+                sum()
             }
             FxNodeKind::Value { .. } => 0,
         }

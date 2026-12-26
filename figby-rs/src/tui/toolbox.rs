@@ -146,6 +146,7 @@ impl Tool {
 pub struct Toolbox {
     pub selected: Tool,
     pub theme: Theme,
+    pub controls: super::controls::ControlStyle,
     pub icons: std::collections::BTreeMap<String, String>,
     pub borders: Borders,
 }
@@ -155,6 +156,7 @@ impl Toolbox {
         Self {
             selected: Tool::Brush,
             theme: Theme::default(),
+            controls: Default::default(),
             icons: std::collections::BTreeMap::new(),
             borders: Borders::ALL,
         }
@@ -204,7 +206,7 @@ impl Widget for &Toolbox {
                     .get(t.icon_key())
                     .map(|s| s.as_str())
                     .unwrap_or(t.display_name());
-                ListItem::new(format!(" {} {}", icon, t.full_name()))
+                ListItem::new(format!(" {}", self.controls.caption(icon, t.full_name())))
             })
             .collect();
 
@@ -252,7 +254,12 @@ impl Toolbox {
             .map(|t| t.full_name().width())
             .max()
             .unwrap_or(0);
-        let tool_list_width = (icon_width + longest_name_len + 2) as u16;
+        use super::controls::ControlStyle;
+        let tool_list_width = match self.controls {
+            ControlStyle::Icons => icon_width + 3,
+            ControlStyle::Labels => longest_name_len + 3,
+            ControlStyle::Both => icon_width + longest_name_len + 4,
+        } as u16;
         tool_list_width.max(brush_width).clamp(10, 20)
     }
 }

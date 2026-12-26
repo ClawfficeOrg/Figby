@@ -101,9 +101,17 @@ Helper modules in `assets/e2e-art/timelapse/driver/`:
    at half speed. Check that the other layers remain still.
 4. Use **Stop**, then **File → Save as Figmap** with a new filename. Reopen
    the saved project and use **Layer FX → Play** to check persistence.
+5. Attach effects to other visible layers. Choose **Play all**, switch
+   layers and check that playback continues. Save the project and use
+   **Ctrl+E** then **T** for APNG. Check the frame count before entering
+   the filename. Wait for the background write before closing Figby.
 
-Use the terminal recording for the moving result. Baking a Figmap renders
-the stored frames and omits the live Layer FX preview.
+The [ensemble recording](../assets/e2e-art/timelapse/astra/ensemble.cast)
+shows the editor workflow. Its [APNG](../assets/e2e-art/timelapse/astra/harbour-ensemble.apng)
+and `figby bake` include visible Layer FX. Transient F7 effects remain live.
+For repeatable mouse coordinates use an isolated config directory and
+select a control style before recording. The [controls cast](../assets/e2e-art/timelapse/astra/controls.cast)
+uses a Nerd Font and cycles all three styles.
 
 ## 5. Lighting-mode cheatsheet (used by the title recordings)
 

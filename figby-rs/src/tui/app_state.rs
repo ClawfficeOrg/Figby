@@ -1489,6 +1489,10 @@ impl TuiApp {
             config.tui.icons.as_deref(),
         )
         .icons();
+        let controls = super::controls::ControlStyle::load(
+            config::config_dir().as_deref(),
+            config.tui.controls.as_deref(),
+        );
         let theme = theme::load_theme(&config.tui.theme);
 
         let mut brush = brush::BrushState::new();
@@ -1556,6 +1560,7 @@ impl TuiApp {
         let mut toolbox = toolbox::Toolbox::new();
         toolbox.theme = theme.clone();
         toolbox.icons = icons.clone();
+        toolbox.controls = controls;
 
         let canvas_w = canvas.buffer.width();
         let canvas_h = canvas.buffer.height();
@@ -1680,7 +1685,11 @@ impl TuiApp {
                 panel: LightPanel::new(),
                 light_keyframes: Vec::new(),
             },
-            side_panel: SidePanel::new(icons.clone(), theme.clone()),
+            side_panel: {
+                let mut panel = SidePanel::new(icons.clone(), theme.clone());
+                panel.controls = controls;
+                panel
+            },
             palette_editor: palette_editor::PaletteEditor::new(),
             props_panel: PropsPanel::new(),
             welcome: WelcomeState {
@@ -1706,7 +1715,11 @@ impl TuiApp {
                 zen_mode: false,
                 show_keybindings: false,
                 keybindings_scroll: 0,
-                menu_bar: MenuBar::new(),
+                menu_bar: {
+                    let mut menu = MenuBar::new();
+                    menu.set_controls(controls, true, &icons);
+                    menu
+                },
                 menu_bar_state: MenuBarState::new(),
                 tab_rects: Vec::new(),
                 should_quit: false,

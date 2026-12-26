@@ -19,7 +19,7 @@ os.environ.pop("NO_COLOR", None)
 def launch(app, record=None):
     args = {
         "cols": 120 if build else 144,
-        "rows": {"build": 44, "effects": 50, "studio": 50, "tour": 40}[mode],
+        "rows": {"build": 44, "effects": 50, "studio": 50, "ensemble": 50, "controls": 50, "tour": 40}[mode],
         "keep_welcome": True,
     }
     if record:
@@ -394,7 +394,7 @@ def studio():
     click(135, 14)
     check("Loop on")
     time.sleep(2.4)
-    click(127, 15)
+    click(133, 15)
     mark("Edit Sweep in the F9 graph")
     click(26, 3)
     check("FX Graph")
@@ -426,7 +426,7 @@ def studio():
     check("LAYER FX   F9 graph")
     check("Playing on this layer")
     time.sleep(3.6)
-    click(127, 15)
+    click(133, 15)
     click(4, 3)
     check("LAYER PREVIEW")
     time.sleep(0.9)
@@ -446,6 +446,126 @@ def studio():
     if "Magenta" not in json.dumps(motion) or not motion["looping"]:
         raise RuntimeError("Expected the edited looping graph")
     time.sleep(0.8)
+
+
+def ensemble():
+    """Animate three layers, save the recipes, then bake an APNG via Export."""
+    source = folder / "harbour-motion.figmap"
+    output = folder / "harbour-ensemble.figmap"
+    animation = output.with_suffix(".apng")
+    for dest in (output, animation):
+        if dest.exists():
+            raise FileExistsError(dest)
+
+    def click(x, y):
+        raw(mouse(x, y, 35) + mouse(x, y) + mouse(x, y, 0, "m"), 0.24)
+
+    mark("Open the F9 sweep project")
+    key("f")
+    time.sleep(0.3)
+    raw(str(source.relative_to(Path.cwd())), 0.4)
+    key("Enter")
+    check("64x30")
+    time.sleep(0.7)
+    click(14, 3)
+    check("LAYER FX   F9 graph")
+    click(118, 15)
+    time.sleep(1.8)
+    mark("Coalesce the stars")
+    click(118, 7)
+    check("Starlight")
+    click(135, 10)
+    check("LAYER FX   coalesce")
+    click(135, 14)
+    check("Loop on")
+    time.sleep(1.2)
+    mark("Fade in the beacon and sails at half speed")
+    click(118, 7)
+    check("Beacon and sails")
+    click(121, 11)
+    check("LAYER FX   fade-in")
+    click(121, 14)
+    click(121, 14)
+    check("Speed 0.5x")
+    time.sleep(1.25)
+    mark("Play all three layers")
+    click(126, 15)
+    check("Playing all layers")
+    time.sleep(2.0)
+    click(141, 7)
+    check("Playing all layers")
+    time.sleep(1.2)
+    click(141, 7)
+    check("LAYER FX   F9 graph")
+    time.sleep(1.9)
+    click(133, 15)
+    mark("Save the editable project")
+    raw("\x1bf", 0.3)
+    check("Save as Figmap")
+    raw("\x1b[B" * 4 + "\r", 0.5)
+    check("Save to:")
+    raw("\x7f" * 32 + output.name, 0.6)
+    check(output.name)
+    key("Enter")
+    time.sleep(0.85)
+    saved = json.loads(output.read_text())
+    assert sum(bool(layer.get("motion")) for layer in saved["layers"]) == 3
+    mark("Export 43 APNG frames")
+    key("C-e")
+    check("Format: [PNG]")
+    raw("T", 0.7)
+    check("Frames: [43]  Layer FX")
+    raw(str(animation.relative_to(Path.cwd())), 1.1)
+    key("Enter")
+    time.sleep(0.6)
+    mark("Replay during export")
+    click(126, 15)
+    check("Playing all layers")
+    time.sleep(3.5)
+    # Trim the wait for the background encoder, keeping Figby running until
+    # its atomic write completes.
+    mark("End")
+    deadline = time.monotonic() + 90
+    while not animation.is_file() and time.monotonic() < deadline:
+        time.sleep(0.25)
+    if not animation.is_file():
+        raise RuntimeError("APNG export did not finish")
+
+
+def controls():
+    """Compare the same live animation with all three caption styles."""
+    mark("Open the three-layer animation")
+    key("f")
+    time.sleep(0.3)
+    source = folder / "harbour-ensemble.figmap"
+    raw(str(source.relative_to(Path.cwd())), 0.45)
+    key("Enter")
+    check("64x30")
+
+    def click(x, y):
+        raw(mouse(x, y, 35) + mouse(x, y) + mouse(x, y, 0, "m"), 0.3)
+
+    time.sleep(1.0)
+    mark("Icons and labels")
+    click(15, 3)
+    check("LAYER FX   F9 graph")
+    click(126, 15)
+    check("Playing all layers")
+    time.sleep(2.8)
+    for style in ("Icons", "Labels", "Both"):
+        mark("View / Cycle Controls / " + style)
+        raw("\x1bv", 0.35)
+        check("Cycle Controls")
+        raw("\x1b[B" * 3, 0.6)
+        key("Enter")
+        time.sleep(0.4)
+        assert (config / "control-style").read_text() == style
+        check("Playing all layers")
+        time.sleep(2.15)
+    click(132, 15)
+    click(4, 3)
+    check("LAYER PREVIEW")
+    time.sleep(1.15)
 
 
 def tour():
@@ -477,8 +597,8 @@ folder.mkdir(parents=True, exist_ok=True)
 project = folder / "harbour.figmap"
 art = folder / "welcome.figseq"
 for mode in sys.argv[1:] or ("build", "effects", "tour"):
-    if mode not in ("build", "effects", "tour", "studio"):
-        raise SystemExit("Use build, effects, tour or studio")
+    if mode not in ("build", "effects", "tour", "studio", "ensemble", "controls"):
+        raise SystemExit("Use build, effects, tour, studio, ensemble or controls")
     build = mode == "build"
     if build and (project.exists() or art.exists()):
         raise SystemExit(
@@ -493,26 +613,33 @@ for mode in sys.argv[1:] or ("build", "effects", "tour"):
             env={
                 "XDG_CONFIG_HOME": d,
                 "COLORTERM": "truecolor",
-                "FIGBY_ICONS": "ascii",
+                "FIGBY_ICONS": "nerd" if mode == "controls" else "ascii",
             },
         ) as app,
     ):
+        config = Path(d) / "figby"
+        config.mkdir()
+        if mode != "controls":
+            (config / "control-style").write_text("labels")
         if mode == "tour":
-            config = Path(d) / "figby"
-            config.mkdir()
             shutil.copyfile(art, config / "welcome.figseq")
         start = time.monotonic()
         launch(app, name)
         mark("Afterglow")
         if build:
             draw()
+        elif mode == "controls":
+            controls()
+        elif mode == "ensemble":
+            ensemble()
         elif mode == "studio":
             studio()
         elif mode == "effects":
             effects()
         else:
             tour()
-        mark("End")
+        if mode != "ensemble":
+            mark("End")
         cast = app.call("record_stop", make_gif=False)["cast"]
         print(cast)
         Path(cast).with_suffix(".marks").write_text(json.dumps(marks))

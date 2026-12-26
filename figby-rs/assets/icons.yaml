@@ -11,6 +11,9 @@ mode_ascii_preview:                                # nf-fa-terminal possible 
 
 # ── Tools ──────────────────────────────────────────
 tool_brush:                                        # nf-fa-paint_brush  alt:  nf-oct-paintbrush
+tool_move: 󰆾
+tool_rotate: 
+tool_lighting: 
 tool_eraser:                                       # nf-fa-eraser       󰇾 nf-md-eraser  󰙂 nf-md-eraser_variant
 tool_line: 󰕞                                        # nf-md-vector_line
 tool_fill:                                         # nf-fa-fill alts:  󰁷 nf-md-basket_fill  # nf-fa-paint_bucket alts:  nf-fa-fill  nf-cod-paintcan  nf-fa-fill-drop 󰉦 nd-md-format_color_fill
@@ -23,7 +26,7 @@ tool_eyedropper:                                   # nf-fa-eyedropper  ALTS: 
 tool_spray:                                        # nf-fa-spray_can   nf-fa-spray_can_sparkles   alts: nf-weather-sprinkle
 tool_text:                                         # nf-fa-font ALTS:  nf-seti-font  󰛖 nf-md-format_font 󰧳  󰧴 
 tool_emitter:                                        # nf-fa-bolt
-tool_braille: ⣿                                       # literal braille glyph (U+28FF, all dots) - no Nerd Font glyph fits better
+tool_braille:                                       # nf-fa-braille
 tool_pencil:                                       # nf-fa-pencil  ALTS:  nf-fa-pencil_square  󰏫 nf-md-pencil 󰏬 nf-md-pencil_box 󰛿 nf-md-pencil_circle 󰏮 nf-md-pencil_lock 󰏭 nf-md-pencil_box_outline 󰝶 nf-md-pencil_circle_outline 󱅅 nf-md-pencil_box_multiple_outline   nf-oct-pencil 󰙈 nf-md-grease_pencil 󰙏 nf-md-lead_pencil 󱞇 nf-md-progress_pencil 
 
 # ── Cursor / Selection ─────────────────────────────
@@ -156,6 +159,20 @@ text_edit: 
 text_delete: 
 
 # ── Layers ────────────────────────────────────────
+layer_link: 
+layers: 󰌨
+library: 
+effects: 
+fx_graph: 
+fx_script: 
+fx_play_all: 
+fx_speed: 
+fx_sweep: 
+fx_coalesce: 
+fx_fade: 
+fx_dissolve: 
+fx_glitch: 
+fx_pulse: 
 layer_new: 
 layer_delete: 
 layer_duplicate: 

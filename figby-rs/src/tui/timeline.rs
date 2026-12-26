@@ -1043,6 +1043,7 @@ pub enum TransportButton {
 /// for `handle_mouse_event` to consult (same store/hit-test convention as
 /// `menu.rs`'s `MenuBarState.item_rects`).
 pub fn render_transport_bar(
+    panel: &super::SidePanel,
     frame: &mut Frame,
     area: Rect,
     playing: bool,
@@ -1053,21 +1054,33 @@ pub fn render_transport_bar(
         return Vec::new();
     }
 
-    let play_glyph = if playing { '\u{23F8}' } else { '\u{25B6}' };
-    let labels: [(TransportButton, String); 3] = [
-        (TransportButton::PlayPause, format!(" {play_glyph} ")),
-        (TransportButton::Stop, " \u{23F9} ".to_string()),
+    use unicode_width::UnicodeWidthStr;
+    let caption = |key: &str, ascii: &str, name: &str| {
+        let glyph = panel.icons.get(key).map_or(ascii, String::as_str);
+        format!(" {} ", panel.controls.caption(glyph, name))
+    };
+    let play = if playing {
+        caption("timeline_pause", "⏸", "Pause")
+    } else {
+        caption("timeline_play", "▶", "Play")
+    };
+    let labels = [
+        (TransportButton::PlayPause, play),
+        (TransportButton::Stop, caption("timeline_stop", "#", "Stop")),
         (
             TransportButton::Loop,
-            format!(" \u{1F501}{} ", if loop_enabled { "On" } else { "Off" }),
+            caption(
+                "timeline_loop",
+                "@",
+                if loop_enabled { "Loop On" } else { "Loop Off" },
+            ),
         ),
     ];
-
     let mut rects = Vec::new();
     let mut spans = Vec::new();
     let mut x = area.x;
     for (action, label) in &labels {
-        let w = (label.chars().count() as u16).min(area.x + area.width - x);
+        let w = (label.width() as u16).min(area.x + area.width - x);
         rects.push((
             *action,
             Rect {
@@ -1540,7 +1553,14 @@ mod tests {
         let mut rects = Vec::new();
         terminal
             .draw(|frame| {
-                rects = render_transport_bar(frame, frame.area(), playing, loop_enabled, &theme);
+                rects = render_transport_bar(
+                    &super::super::SidePanel::new(Default::default(), theme.clone()),
+                    frame,
+                    frame.area(),
+                    playing,
+                    loop_enabled,
+                    &theme,
+                );
             })
             .unwrap();
         (rects, terminal.backend().buffer().clone())

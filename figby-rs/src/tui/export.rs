@@ -63,6 +63,10 @@ impl ExportMode {
         }
     }
 
+    pub(crate) fn supports_animation(self) -> bool {
+        matches!(self, Self::Gif | Self::Apng | Self::Ansi)
+    }
+
     pub fn extension(&self) -> &str {
         match self {
             ExportMode::Png => ".png",
@@ -103,6 +107,7 @@ pub struct ExportDialog {
     /// it cannot stall when redraws are suppressed.
     pub preview_accum: Duration,
     pub play_requested: bool,
+    pub motion: bool,
     pub timeline_available: bool,
     pub timeline_frames: Vec<Vec<Vec<CanvasCell>>>,
 }
@@ -128,12 +133,24 @@ impl ExportDialog {
             preview_playing: false,
             preview_accum: Duration::ZERO,
             play_requested: false,
+            motion: false,
             timeline_available: false,
             timeline_frames: Vec::new(),
         }
     }
 
+    pub(crate) fn sampling_fps(&self) -> u8 {
+        if self.motion {
+            self.fps
+        } else {
+            MOTION_FPS
+        }
+    }
+
     pub fn enter_export(&mut self, mode: ExportMode) {
+        if self.motion {
+            self.clear_timeline();
+        }
         self.active = true;
         self.format = mode;
         self.path_buffer = format!("export{}", mode.extension());
@@ -186,6 +203,7 @@ impl ExportDialog {
     }
 
     pub fn clear_timeline(&mut self) {
+        self.motion = false;
         self.timeline_available = false;
         self.frame_delays.clear();
         self.timeline_frames.clear();
@@ -309,11 +327,13 @@ impl ExportDialog {
         {
             match code {
                 KeyCode::Char('f') | KeyCode::Char('F') => {
-                    let idx = Self::FPS_PRESETS
-                        .iter()
-                        .position(|&f| f == self.fps)
-                        .unwrap_or(0);
-                    self.fps = Self::FPS_PRESETS[(idx + 1) % Self::FPS_PRESETS.len()];
+                    let presets = if self.motion {
+                        &[6, 8, 12, 24, MOTION_FPS, 30, 60][..]
+                    } else {
+                        Self::FPS_PRESETS
+                    };
+                    let idx = presets.iter().position(|&f| f == self.fps).unwrap_or(0);
+                    self.fps = presets[(idx + 1) % presets.len()];
                     let delay = (100u16 / self.fps.max(1) as u16).max(1);
                     let count = self.frame_delays.len();
                     self.frame_delays = vec![delay; count];
@@ -353,6 +373,7 @@ impl ExportDialog {
         match code {
             KeyCode::Char('T') | KeyCode::Char('t') if hotkeys => {
                 self.format = self.format.cycle();
+                self.path_buffer = format!("export{}", self.format.extension());
                 true
             }
             KeyCode::Char('L') | KeyCode::Char('l')
@@ -590,7 +611,11 @@ impl ExportDialog {
                 Style::default().fg(self.theme.dialog.meta),
             )));
             lines.push(Line::from(Span::styled(
-                format!(" Frames: [{}]", self.frame_delays.len()),
+                format!(
+                    " Frames: [{}]{}",
+                    self.frame_delays.len(),
+                    if self.motion { "  Layer FX" } else { "" }
+                ),
                 Style::default().fg(self.theme.dialog.meta),
             )));
             let play_ch = if self.preview_playing {
@@ -610,6 +635,12 @@ impl ExportDialog {
             lines.push(Line::from(Span::styled(
                 " P: Play Animation",
                 Style::default().fg(self.theme.dialog.meta),
+            )));
+        } else if is_ansi && self.motion {
+            lines.push(Line::from(format!(
+                " Layer FX: {} frames at {} FPS",
+                self.frame_delays.len(),
+                self.fps
             )));
         } else if is_animation {
             lines.push(Line::from(Span::styled(
@@ -760,6 +791,109 @@ fn signed_src_range(offset: i16, src_len: usize, canvas_len: usize) -> std::ops:
     };
     let end = src_len.min(end).max(start);
     start..end
+}
+
+/// Sample visible Layer FX on the same centisecond clock as the encoders.
+/// Each output frame remembers its source pose for lighting and the playhead.
+pub(crate) struct MotionBake {
+    player: super::layer_fx::Preview,
+    pub delays: Vec<u16>,
+    sources: Vec<usize>,
+}
+
+pub(crate) struct MotionFrames {
+    pub frames: Vec<Vec<Vec<CanvasCell>>>,
+    pub delays: Vec<u16>,
+    pub sources: Vec<usize>,
+}
+
+pub(crate) const MOTION_FPS: u8 = 25;
+
+impl MotionBake {
+    pub fn new(stack: &LayerStack, ts: &TimelineState, fps: u8) -> Result<Option<Self>, String> {
+        let Some(player) = super::layer_fx::Preview::all(stack, Some(ts))? else {
+            return Ok(None);
+        };
+        let buf = &stack.layers[0].buffer;
+        // Encoders hold the entire animation in memory. Bound expansion before
+        // allocating, even for nested repeats in an imported effect graph.
+        let cells = buf.width().saturating_mul(buf.height()).max(1);
+        let limit = 1500.min(4_000_000 / cells);
+        let mut delays = Vec::new();
+        let mut sources = Vec::new();
+        for idx in 0..ts.frames.len().max(1) {
+            let hold = ts
+                .frames
+                .get(idx)
+                .map_or_else(|| player.duration_cs(), |f| u64::from(f.delay.max(1)));
+            let count = ((hold * u64::from(fps.clamp(1, 100)) + 50) / 100).max(1);
+            if count > (limit - delays.len()) as u64 {
+                return Err(format!(
+                    "Layer FX exceeds {limit} frames. Reduce FPS or duration."
+                ));
+            }
+            // Round boundaries, never individual delays, to avoid timing drift.
+            let mut start = 0;
+            for i in 1..=count {
+                let end = (i * hold + count / 2) / count;
+                sources.push(idx);
+                delays.push((end - start) as u16);
+                start = end;
+            }
+        }
+        Ok(Some(Self {
+            player,
+            delays,
+            sources,
+        }))
+    }
+
+    pub fn render(
+        mut self,
+        stack: &LayerStack,
+        ts: &TimelineState,
+        lighting: Option<&LightingContext<'_>>,
+    ) -> MotionFrames {
+        let mut keys = lighting
+            .map(|lc| lc.light_keyframes.to_vec())
+            .unwrap_or_default();
+        sort_light_keyframes(&mut keys);
+        let mut elapsed = Duration::ZERO;
+        let mut frames = Vec::with_capacity(self.delays.len());
+        for (&idx, &delay) in self.sources.iter().zip(&self.delays) {
+            let frame = (!ts.frames.is_empty()).then_some((ts, idx));
+            let mut buf = self.player.sample(stack, frame, elapsed);
+            if let Some(lc) = lighting {
+                let t = idx as f32 / ts.frames.len().max(1) as f32;
+                let scene = interpolate_scene(lc.base_scene, &keys, t);
+                buf = components::canvas::shade_composited(
+                    &buf,
+                    stack,
+                    &scene,
+                    lc.lut,
+                    lc.max_shadow_distance,
+                    lc.height_scale,
+                    lc.palette_rgb_to_swatch,
+                    lc.swatch_data,
+                );
+            }
+            frames.push(
+                (0..buf.height())
+                    .map(|y| {
+                        (0..buf.width())
+                            .map(|x| buf.get(x, y).copied().unwrap_or_default())
+                            .collect()
+                    })
+                    .collect(),
+            );
+            elapsed += Duration::from_millis(u64::from(delay) * 10);
+        }
+        MotionFrames {
+            frames,
+            delays: self.delays,
+            sources: self.sources,
+        }
+    }
 }
 
 /// Optional lighting context for applying per-frame light keyframing during

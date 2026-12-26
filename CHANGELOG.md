@@ -1,5 +1,20 @@
 # Changelog
 
+## [6.6.0] - 2026-12-25
+
+### Added
+- **Play all** runs visible Layer FX together with independent speeds and loop settings. **Play** still previews one layer.
+- GIF, APNG, animated ANSI and Figseq exports bake visible Layer FX. Effects animate through timeline holds or use the longest effect as the duration for a still project.
+- **View → Cycle Controls** switches between icons, labels and both. Figby remembers the choice across sessions.
+- The [Astra examples](assets/e2e-art/timelapse/astra/README.md) include an editable three-effect project, its APNG and two chaptered recordings.
+
+### Changed
+- All 16 tools have distinct Nerd Font icons and appear in the Tools menu. Drawer buttons, transport controls and the shortcut strip follow the display preference.
+
+### Fixed
+- Changing the export format updates the suggested extension. Changing the Layer FX sampling rate preserves the animation duration.
+- Button hit areas account for the terminal width of icon glyphs.
+
 ## [6.5.0] - 2026-12-25
 
 ### Added

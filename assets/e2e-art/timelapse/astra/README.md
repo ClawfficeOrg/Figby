@@ -11,6 +11,8 @@ the quit sequence.
 | Effects | Reopen the drawing, run Coalesce with F7, add a gold particle emitter to the lighthouse, set its velocity and run a sweep. | [Cast](effects.cast) · [Video](effects.mp4) |
 | Tour | Switch tabs, pin scenes, show the custom harbour and Classic, then return to Auto. | [Cast](tour.cast) · [Video](tour.mp4) |
 | Studio | Edit a sweep in F9 and save the graph on the FIGBY layer. | [Cast](studio.cast) · [Video](studio.mp4) |
+| Ensemble | Layer a looping star effect and a slow beacon fade over the saved sweep, play all three and export an APNG. | [Cast](ensemble.cast) · [Video](ensemble.mp4) |
+| Controls | Switch between icons, labels and both during playback. | [Cast](controls.cast) · [Video](controls.mp4) |
 
 ## Replay the saved layer effect
 
@@ -19,6 +21,11 @@ Press **F** on the welcome screen to open
 layer list and choose **Layer FX → Play**
 to replay the magenta sweep. It runs for 850 ms at normal speed. The saved
 half-speed setting makes each pass last 1.7 seconds.
+
+Open [harbour-ensemble.figmap](harbour-ensemble.figmap) and choose **Layer FX
+→ Play all** to see all three effects. [The APNG](harbour-ensemble.apng)
+contains 43 frames covering 1.7 seconds at 1024×960. The cast ends while the
+background encoder finishes. The recording driver waits for the saved file.
 
 ## Source artwork
 
@@ -44,17 +51,19 @@ XDG_CONFIG_HOME="$demo" figby-rs/target/debug/figby --tui
 
 Use Python 3.10+, tmux and asciinema 3. The renderer uses agg, Menlo and
 FFmpeg. Keep the working directory at the repository root. The following
-creates a separate drawing and records all four takes.
+creates a separate drawing and records all six takes.
 
 ```sh
 driver=assets/e2e-art/timelapse/astra
 export ASTRA_DIR=$(mktemp -d "$PWD/astra-take.XXXXXX")
-python3 -B "$driver/record.py" build effects tour studio
+python3 -B "$driver/record.py" build effects tour studio ensemble controls
 ```
 
 The studio take reads the drawing created by the build take. It saves a
 separate `harbour-motion.figmap` beside the drawing and refuses to overwrite
-an existing copy.
+an existing copy. Ensemble reads the studio project and saves a separate
+Figmap and APNG. Controls reads the ensemble project. Use ShureTechMono
+Nerd Font Mono for the controls video and a Nerd Font to play its cast.
 
 Each take prints the raw cast path. Keep the sibling `.marks` file with it.
 To export one take, set `raw` to the printed path and run

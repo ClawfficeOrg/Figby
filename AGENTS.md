@@ -142,6 +142,7 @@ figby-rs/                 # Rust workspace: the figby crate (lib + binary) and f
         ├── layer_fx.rs, workspace.rs # Layer motion settings, preview, inspector and document shortcuts
         ├── brush.rs      # Brush state and shapes
         ├── palette.rs, palette_editor.rs
+        ├── controls.rs   # Tool and button captions, width and display preference
         ├── toolbox.rs    # Tool list widget
         ├── font_editor.rs, image_editor.rs
         ├── file_ops.rs   # Open/Save dialogs, recent files

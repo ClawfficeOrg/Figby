@@ -428,15 +428,15 @@ source = "fx::sleep(50)"
         assert!(click(&mut app, area.x + 2, area.y + 3));
         draw(&mut app);
         assert!(running(&app, "opened"));
-        assert!(click(&mut app, area.x + 6, area.y + 3));
+        assert!(click(&mut app, area.x + 9, area.y + 3));
         assert!(!running(&app, "opened"));
         // Stop on the loop (row 3) disables it.
-        assert!(click(&mut app, area.x + 6, area.y + 6));
+        assert!(click(&mut app, area.x + 9, area.y + 6));
         draw(&mut app);
         assert!(!running(&app, "spin"));
         assert!(!app.frame.effects.script.as_ref().unwrap().is_looping(3));
         // Not a button.
-        assert!(!click(&mut app, area.x + 12, area.y + 3));
+        assert!(!click(&mut app, area.x + 16, area.y + 3));
     }
 
     #[test]

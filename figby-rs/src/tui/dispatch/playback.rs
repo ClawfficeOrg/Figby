@@ -6,35 +6,21 @@ impl TuiApp {
     pub(super) fn launch_player_from_export(&mut self) {
         let w = self.editor.canvas.buffer.width();
         let h = self.editor.canvas.buffer.height();
-        if self.animation.timeline_state.frames.is_empty() {
-            return;
-        }
-        let frames = {
-            // Bake text non-destructively so the player shows text pixels
-            // while the editable blocks stay live in the document.
-            let baked;
-            let stack_ref: &crate::tui::layers::LayerStack =
-                if self.editor.text_tool.blocks.is_empty() {
-                    &self.editor.layer_stack
-                } else {
-                    baked = self.layer_stack_with_text_baked();
-                    &baked
-                };
-            export::capture_timeline_frames(
-                &self.animation.timeline_state,
-                stack_ref,
-                w,
-                h,
-                None, // player preview skips lighting for speed
-            )
+        let stack = self.layer_stack_with_text_baked();
+        let dialog = &self.dialogs.export_dialog;
+        let (frames, delays) = match self.capture_motion(&stack, dialog.sampling_fps()) {
+            Ok(Some(motion)) => (motion.frames, motion.delays),
+            Ok(None) => (
+                export::capture_timeline_frames(&self.animation.timeline_state, &stack, w, h, None),
+                dialog.frame_delays.clone(),
+            ),
+            Err(e) => {
+                self.dialogs.export_dialog.error_message = e;
+                return;
+            }
         };
-        if frames.is_empty() {
-            return;
-        }
-        // Per-frame delays ride with the timeline frames (F-26).
-        let delays = self.animation.timeline_state.frame_delays();
-        let fps = self.dialogs.export_dialog.fps;
-        let start_frame = self.dialogs.export_dialog.preview_frame;
+        let fps = dialog.fps;
+        let start_frame = dialog.preview_frame;
         self.play_standalone_preview(frames, delays, fps, start_frame);
     }
 
@@ -92,7 +78,46 @@ impl TuiApp {
     /// place in the canvas, from the current frame.
     pub(super) fn start_inline_playback_from_timeline(&mut self) {
         if self.animation.timeline_state.frames.is_empty() {
+            if self
+                .editor
+                .layer_stack
+                .layers
+                .iter()
+                .any(|l| l.visible && l.motion.is_some())
+            {
+                self.motion_action(crate::tui::layer_fx::Action::PlayAll);
+            }
             return;
+        }
+        self.editor.motion_preview = None;
+        if self
+            .editor
+            .layer_stack
+            .layers
+            .iter()
+            .any(|l| l.visible && l.motion.is_some())
+        {
+            let stack = self.layer_stack_with_text_baked();
+            match self.capture_motion(&stack, export::MOTION_FPS) {
+                Ok(Some(motion)) => {
+                    let current = self.animation.timeline_state.current_frame;
+                    let start = motion
+                        .sources
+                        .iter()
+                        .position(|&i| i == current)
+                        .unwrap_or(0);
+                    self.play_inline(motion.frames, motion.delays, export::MOTION_FPS, start);
+                    if let Some(player) = &mut self.animation.inline_player {
+                        player.source_indices = motion.sources;
+                    }
+                    return;
+                }
+                Err(e) => {
+                    self.editor.motion_error = Some(e);
+                    return;
+                }
+                Ok(None) => {}
+            }
         }
         let w = self.editor.canvas.buffer.width();
         let h = self.editor.canvas.buffer.height();
@@ -109,7 +134,7 @@ impl TuiApp {
         let fps = self.animation.timeline_state.fps;
         let mut frames = frames;
         if self.animation.emitter_active {
-            self.overlay_emitter_particles(&mut frames, fps);
+            self.overlay_emitter_particles(&mut frames, fps, None);
         }
         let start_frame = self.animation.timeline_state.current_frame;
         let delays = self.animation.timeline_state.frame_delays();
@@ -124,19 +149,23 @@ impl TuiApp {
         &self,
         frames: &mut [Vec<Vec<canvas::CanvasCell>>],
         fps: u8,
+        timing: Option<(&[usize], &[u16])>,
     ) {
         let config = self.animation.particle_system.config.clone();
         let (base_x, base_y) = (config.emitter_x, config.emitter_y);
         let w = self.editor.canvas.buffer.width();
         let h = self.editor.canvas.buffer.height();
-        let dt = 1.0 / f64::from(fps.max(1));
+
         let mut system = particles::ParticleSystem::new(config);
         for (i, rows) in frames.iter_mut().enumerate() {
+            let (pose, dt) = timing.map_or((i, 1.0 / f64::from(fps.max(1))), |(poses, delays)| {
+                (poses[i], f64::from(delays[i]) / 100.0)
+            });
             if let Some(layer) = self.animation.emitter_follow_layer {
                 let kf = self
                     .animation
                     .timeline_state
-                    .get_interpolated_properties(i, layer);
+                    .get_interpolated_properties(pose, layer);
                 system.config.emitter_x = base_x + f64::from(kf.position_offset.0);
                 system.config.emitter_y = base_y + f64::from(kf.position_offset.1);
             }
@@ -186,8 +215,9 @@ impl TuiApp {
     /// Dismiss in-canvas animation playback. Shared by the Esc/q keyboard
     /// path and the transport bar's Stop button.
     pub(super) fn stop_inline_playback(&mut self) {
+        self.editor.motion_preview = None;
         if let Some(player) = self.animation.inline_player.as_ref() {
-            self.animation.timeline_state.current_frame = player.current_frame();
+            self.animation.timeline_state.current_frame = player.source_frame();
             self.animation.load_current_timeline_frame(&mut self.editor);
         }
         self.animation.inline_player = None;

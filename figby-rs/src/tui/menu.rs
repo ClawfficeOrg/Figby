@@ -30,6 +30,7 @@ pub enum MenuAction {
     EditCut,
     EditCopy,
     EditPaste,
+    ViewControls,
     ViewZoomIn,
     ViewZoomOut,
     ViewToggleGrid,
@@ -114,13 +115,39 @@ impl Default for MenuBarState {
 /// Dynamic state lives in `MenuBarState`.
 pub struct MenuBar {
     menus: Vec<TopMenu>,
+    tool_captions: std::collections::BTreeMap<String, String>,
     pub theme: Theme,
 }
 
 impl MenuBar {
+    pub(crate) fn set_controls(
+        &mut self,
+        style: super::controls::ControlStyle,
+        saved: bool,
+        icons: &std::collections::BTreeMap<String, String>,
+    ) {
+        for (label, _, action) in self.menus.iter().flat_map(|m| &m.items) {
+            if let MenuAction::ToolsSelect(tool) = action {
+                let key = tool.icon_key();
+                let icon = icons.get(key).map_or(tool.display_name(), String::as_str);
+                self.tool_captions
+                    .insert(key.to_owned(), style.caption(icon, label));
+            }
+        }
+        if let Some((_, value, _)) = self
+            .menus
+            .iter_mut()
+            .flat_map(|m| &mut m.items)
+            .find(|item| item.2 == MenuAction::ViewControls)
+        {
+            *value = Some(format!("{}{}", style.name(), if saved { "" } else { "*" }));
+        }
+    }
+
     pub fn new() -> Self {
         Self {
             menus: build_menus(),
+            tool_captions: Default::default(),
             theme: Theme::default(),
         }
     }
@@ -272,10 +299,18 @@ impl MenuBar {
         let menu = &self.menus[menu_idx];
         let item_count = menu.items.len() as u16;
 
+        use unicode_width::UnicodeWidthStr;
+        let caption = |label: &'static str, action: &MenuAction| match action {
+            MenuAction::ToolsSelect(tool) => self
+                .tool_captions
+                .get(tool.icon_key())
+                .map_or(label, String::as_str),
+            _ => label,
+        };
         let max_label_w: u16 = menu
             .items
             .iter()
-            .map(|(label, _, _)| label.len() as u16)
+            .map(|(label, _, action)| caption(label, action).width() as u16)
             .max()
             .unwrap_or(10);
         let max_shortcut_w: u16 = menu
@@ -321,7 +356,8 @@ impl MenuBar {
 
         state.item_rects.clear();
 
-        for (i, (label, shortcut, _)) in menu.items.iter().enumerate() {
+        for (i, (label, shortcut, action)) in menu.items.iter().enumerate() {
+            let label = caption(label, action);
             if i as u16 >= inner_h {
                 break;
             }
@@ -486,6 +522,7 @@ fn build_menus() -> Vec<TopMenu> {
                 ("Zoom In", s("+"), MenuAction::ViewZoomIn),
                 ("Zoom Out", s("-"), MenuAction::ViewZoomOut),
                 ("Toggle Grid", None, MenuAction::ViewToggleGrid),
+                ("Cycle Controls", None, MenuAction::ViewControls),
                 (
                     "Toggle Undo Panel",
                     g(GlobalAction::ToggleUndoPanel),
@@ -568,7 +605,11 @@ fn build_menus() -> Vec<TopMenu> {
                 ),
                 ("Spray", s("A"), MenuAction::ToolsSelect(Tool::Spray)),
                 ("Text", s("T"), MenuAction::ToolsSelect(Tool::Text)),
-                ("Lighting", None, MenuAction::ToolsSelect(Tool::Lighting)),
+                ("Lighting", s("N"), MenuAction::ToolsSelect(Tool::Lighting)),
+                ("Move", s("U"), MenuAction::ToolsSelect(Tool::Move)),
+                ("Rotate", s("R"), MenuAction::ToolsSelect(Tool::Rotate)),
+                ("Emitter", s("M"), MenuAction::ToolsSelect(Tool::Emitter)),
+                ("Braille", s("K"), MenuAction::ToolsSelect(Tool::Braille)),
             ],
         },
         TopMenu {

@@ -23,6 +23,8 @@ pub struct TuiSection {
     pub render_mode: Option<String>,
     /// `"nerd"` (default) or `"ascii"`; `FIGBY_ICONS` overrides it.
     pub icons: Option<String>,
+    /// Initial control captions: icons, labels or both.
+    pub controls: Option<String>,
     #[serde(default)]
     pub brush: BrushSection,
 }

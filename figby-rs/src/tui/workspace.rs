@@ -15,19 +15,26 @@ enum Command {
     Script,
 }
 
-fn controls(area: Rect, image: bool) -> impl Iterator<Item = (Rect, &'static str, Command)> {
+fn controls(
+    area: Rect,
+    image: bool,
+    panel: &super::SidePanel,
+) -> impl Iterator<Item = (Rect, String, Command)> + '_ {
+    use unicode_width::UnicodeWidthStr;
     let mut x = area.x + 1;
     [
-        (" Layers ", Command::Layers),
-        (" Layer FX ", Command::Inspector),
-        (" F9 Graph ", Command::Graph),
-        (" F7 Run ", Command::Run),
-        (" F6 Script ", Command::Script),
+        ("Layers", "layers", "L", Command::Layers),
+        ("Layer FX", "effects", "FX", Command::Inspector),
+        ("F9 Graph", "fx_graph", "F9", Command::Graph),
+        ("F7 Run", "timeline_play", "F7", Command::Run),
+        ("F6 Script", "fx_script", "F6", Command::Script),
     ]
     .into_iter()
-    .filter(move |(_, cmd)| image || !matches!(cmd, Command::Layers | Command::Inspector))
-    .map(move |(label, cmd)| {
-        let rect = Rect::new(x, area.y + 2, label.len() as u16, 1);
+    .filter(move |(.., cmd)| image || !matches!(cmd, Command::Layers | Command::Inspector))
+    .map(move |(name, key, ascii, cmd)| {
+        let glyph = panel.icons.get(key).map_or(ascii, String::as_str);
+        let label = format!(" {} ", panel.controls.caption(glyph, name));
+        let rect = Rect::new(x, area.y + 2, label.width() as u16, 1);
         x = rect.right() + 1;
         (rect, label, cmd)
     })
@@ -54,7 +61,7 @@ impl TuiApp {
         );
         let image = self.ui.mode == AppMode::ImageEditor;
         let mut left = area.x;
-        for (r, label, cmd) in controls(area, image) {
+        for (r, label, cmd) in controls(area, image, &self.side_panel) {
             let selected = self.side_panel.open
                 && matches!(
                     (cmd, self.side_panel.active_tab),
@@ -103,8 +110,9 @@ impl TuiApp {
         if self.ui.mode == AppMode::AsciiPreview {
             return false;
         }
-        let Some((_, _, cmd)) = controls(area, self.ui.mode == AppMode::ImageEditor)
-            .find(|(r, _, _)| r.contains((x, y).into()))
+        let Some((_, _, cmd)) =
+            controls(area, self.ui.mode == AppMode::ImageEditor, &self.side_panel)
+                .find(|(r, _, _)| r.contains((x, y).into()))
         else {
             return false;
         };

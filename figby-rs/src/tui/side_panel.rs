@@ -34,11 +34,11 @@ pub enum TabId {
 impl TabId {
     pub fn icon_key(&self) -> &str {
         match self {
-            TabId::Layers => "layer_new",
+            TabId::Layers => "layers",
             TabId::Props => "settings_open",
             TabId::Text => "tool_text",
-            TabId::Libraries => "brush_shape_custom",
-            TabId::Effects => "image_contrast",
+            TabId::Libraries => "library",
+            TabId::Effects => "effects",
         }
     }
 
@@ -91,6 +91,7 @@ impl TabId {
 pub struct SidePanel {
     pub open: bool,
     pub active_tab: TabId,
+    pub controls: super::controls::ControlStyle,
     pub icons: BTreeMap<String, String>,
     pub theme: Theme,
     /// Whether the panel is serving the font editor (no Layers tab).
@@ -110,6 +111,7 @@ impl SidePanel {
         Self {
             open: false,
             active_tab: TabId::Layers,
+            controls: Default::default(),
             icons,
             theme,
             font_mode: false,
@@ -283,21 +285,27 @@ impl SidePanel {
             return;
         }
 
-        // The standard drawer allows only four columns per tab. Always
-        // show a text label, including in terminals without icon fonts.
         for (tab, r) in self.tabs().iter().zip(self.tab_rects(area)) {
-            let name = match tab {
-                TabId::Layers => "Lay",
-                TabId::Props => "Prop",
-                TabId::Libraries => "Lib",
-                TabId::Text => "Text",
-                TabId::Effects => "FX",
+            let (ascii, short, compact) = match tab {
+                TabId::Layers => ("L", "Lay", "Ly"),
+                TabId::Props => ("P", "Prop", "Pr"),
+                TabId::Libraries => ("B", "Lib", "Lb"),
+                TabId::Text => ("T", "Text", "Tx"),
+                TabId::Effects => ("*", "FX", "FX"),
             };
-            let label = if tab.display_name().len() < r.width as usize {
-                tab.display_name()
-            } else {
-                name
-            };
+            let icon = self.icons.get(tab.icon_key()).map_or(ascii, String::as_str);
+            // Leave one column between adjacent tab captions.
+            let width = r.width.saturating_sub(1);
+            let label = self.controls.button(
+                icon,
+                tab.display_name(),
+                if self.controls == super::controls::ControlStyle::Both {
+                    compact
+                } else {
+                    short
+                },
+                width,
+            );
             let active = *tab == self.active_tab;
             let style = if active {
                 Style::default()
@@ -338,7 +346,7 @@ impl SidePanel {
                     content_area.y += super::layer_fx::HEIGHT;
                     content_area.height -= super::layer_fx::HEIGHT;
                 }
-                Self::render_tool_props(
+                self.render_tool_props(
                     frame,
                     content_area,
                     &self.theme,
@@ -370,7 +378,7 @@ impl SidePanel {
                 Self::render_placeholder(frame, content_area, "Libraries", &self.theme);
             }
             TabId::Effects => {
-                super::fx_script::panel::render(frame, content_area, &self.theme, effects);
+                super::fx_script::panel::render(frame, content_area, self, effects);
             }
         }
     }
@@ -379,6 +387,7 @@ impl SidePanel {
     /// Image/font info always rendered at bottom.
     #[allow(clippy::too_many_arguments)]
     fn render_tool_props(
+        &self,
         frame: &mut Frame<'_>,
         area: Rect,
         theme: &Theme,
@@ -409,7 +418,7 @@ impl SidePanel {
             }
             Tool::Text => {
                 if let Some(tt) = text_tool {
-                    Self::add_text_props(&mut lines, tt, rects, area, &mut line_y);
+                    self.add_text_props(&mut lines, tt, rects, area, &mut line_y);
                 }
             }
             Tool::Eyedropper => {
@@ -602,6 +611,7 @@ impl SidePanel {
     }
 
     fn add_text_props(
+        &self,
         lines: &mut Vec<Line>,
         tt: &TextToolState,
         rects: &mut Vec<PropsWidgetRect>,
@@ -788,17 +798,15 @@ impl SidePanel {
             lines.push(Line::from(""));
             *line_y += 1;
             let y = area.y + *line_y;
-            let x = area.x;
+            let glyph = self.icons.get("export_flatten").map_or("R", String::as_str);
+            let caption = self.controls.caption(glyph, "Rasterize");
+            let label = format!("[{caption}]");
+            let width = unicode_width::UnicodeWidthStr::width(label.as_str()) as u16;
             rects.push(PropsWidgetRect {
-                rect: Rect {
-                    x: x + 2,
-                    y,
-                    width: 11,
-                    height: 1,
-                },
+                rect: Rect::new(area.x + 1, y, width.min(area.width.saturating_sub(1)), 1),
                 action: PropAction::RasterizeBlock,
             });
-            lines.push(Line::from(Span::raw(" [Rasterize] ")));
+            lines.push(Line::from(Span::raw(format!(" {label} "))));
             *line_y += 1;
         }
 
@@ -1726,7 +1734,13 @@ mod tests {
         let area = Rect::new(1, 3, 28, 20);
         let mut line_y = 0;
 
-        SidePanel::add_text_props(&mut lines, &tt, &mut rects, area, &mut line_y);
+        SidePanel::new(BTreeMap::new(), Theme::default()).add_text_props(
+            &mut lines,
+            &tt,
+            &mut rects,
+            area,
+            &mut line_y,
+        );
 
         // Figlet mode rects: Mode, FontPrev, FontNext, Just, Scale-, Scale+
         assert!(rects.iter().any(|r| r.action == PropAction::CycleSubMode));
@@ -1770,7 +1784,13 @@ mod tests {
         let mut rects = Vec::new();
         let area = Rect::new(0, 0, 30, 24);
         let mut line_y = 0u16;
-        SidePanel::add_text_props(&mut lines, &tt, &mut rects, area, &mut line_y);
+        SidePanel::new(BTreeMap::new(), Theme::default()).add_text_props(
+            &mut lines,
+            &tt,
+            &mut rects,
+            area,
+            &mut line_y,
+        );
 
         let raster = rects
             .iter()
@@ -1779,7 +1799,7 @@ mod tests {
         // Find the "[Rasterize]" line index in the rendered lines.
         let label_row = lines
             .iter()
-            .position(|l| l.spans.iter().any(|s| s.content.contains("[Rasterize]")))
+            .position(|l| l.spans.iter().any(|s| s.content.contains("Rasterize")))
             .expect("rasterize label should be rendered") as u16;
         assert_eq!(
             raster.rect.y,
