@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.output/
+.tanstack/
+public/media/
+*.log
+*.tsbuildinfo
+.DS_Store
+
+public/sitemap.xml

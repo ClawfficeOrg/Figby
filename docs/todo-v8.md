@@ -314,6 +314,9 @@ checklist) — don't batch multiple tasks into one unverified pass.
 - [x] `8.7.4` Complete tool icons, add persistent icon, label and combined
   layouts for editor controls and record the switcher.
 
+- [x] `8.7.5` Build the Dockerized Figby docs site with tool walkthroughs,
+  terminal playback, GIF fallbacks and the five-part Orbit project.
+
 ## Verification
 
 - Run `cargo build`, `cargo test`, `cargo clippy`, `cargo fmt` after every

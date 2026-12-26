@@ -1,0 +1,15 @@
+**
+!docs-site/
+!docs-site/**
+docs-site/node_modules
+docs-site/dist
+docs-site/public/media
+docs-site/.tanstack
+docs-site/.env*
+!assets/
+!assets/e2e-art/
+!assets/e2e-art/timelapse/
+!assets/e2e-art/timelapse/astra/
+!assets/e2e-art/timelapse/astra/*.cast
+!assets/e2e-art/timelapse/astra/*.figmap
+!assets/e2e-art/timelapse/astra/*.apng

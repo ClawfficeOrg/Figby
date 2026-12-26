@@ -1,0 +1,11 @@
+---
+[canvas]
+width = 72
+height = 10
+
+[variables.title]
+text = "ORBIT"
+font = "standard"
+---
+{{title}}
+POSITION  03    |    UPLINK  ONLINE

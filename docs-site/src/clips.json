@@ -1,0 +1,282 @@
+{
+  "dusk": {
+    "source": "dusk",
+    "start": 0,
+    "duration": 12.0,
+    "cols": 216,
+    "rows": 39
+  },
+  "cli": {
+    "source": "cli",
+    "start": 0,
+    "duration": 22.135,
+    "cols": 72,
+    "rows": 22
+  },
+  "first-command": {
+    "source": "cli",
+    "start": 0,
+    "duration": 4.115,
+    "cols": 72,
+    "rows": 22
+  },
+  "layouts": {
+    "source": "cli",
+    "start": 4.115,
+    "duration": 4.115,
+    "cols": 72,
+    "rows": 22
+  },
+  "align": {
+    "source": "cli",
+    "start": 8.23,
+    "duration": 3.92,
+    "cols": 72,
+    "rows": 22
+  },
+  "templates": {
+    "source": "cli",
+    "start": 12.15,
+    "duration": 3.855,
+    "cols": 72,
+    "rows": 22
+  },
+  "images": {
+    "source": "cli",
+    "start": 16.005,
+    "duration": 6.13,
+    "cols": 72,
+    "rows": 22
+  },
+  "font": {
+    "source": "font",
+    "start": 0,
+    "duration": 21.506,
+    "cols": 120,
+    "rows": 44
+  },
+  "import-font": {
+    "source": "font",
+    "start": 2.1057,
+    "duration": 8.3964,
+    "cols": 120,
+    "rows": 44
+  },
+  "banner": {
+    "source": "font",
+    "start": 10.5021,
+    "duration": 3.4408,
+    "cols": 120,
+    "rows": 44
+  },
+  "glyphs": {
+    "source": "font",
+    "start": 13.9429,
+    "duration": 7.5631,
+    "cols": 120,
+    "rows": 44
+  },
+  "orbit": {
+    "source": "orbit",
+    "start": 0,
+    "duration": 9.302,
+    "cols": 72,
+    "rows": 24
+  },
+  "interface": {
+    "source": "orbit",
+    "start": 0,
+    "duration": 9.302,
+    "cols": 72,
+    "rows": 24
+  },
+  "timeline": {
+    "source": "timeline",
+    "start": 0,
+    "duration": 27.0394,
+    "cols": 120,
+    "rows": 44
+  },
+  "composition": {
+    "source": "timeline",
+    "start": 2.1057,
+    "duration": 4.7113,
+    "cols": 120,
+    "rows": 44
+  },
+  "orbit-motion": {
+    "source": "timeline",
+    "start": 6.817,
+    "duration": 7.833,
+    "cols": 120,
+    "rows": 44
+  },
+  "frames": {
+    "source": "timeline",
+    "start": 14.65,
+    "duration": 8.0949,
+    "cols": 120,
+    "rows": 44
+  },
+  "script": {
+    "source": "timeline",
+    "start": 22.7449,
+    "duration": 4.2945,
+    "cols": 120,
+    "rows": 44
+  },
+  "brush": {
+    "source": "tools",
+    "start": 6.3654,
+    "duration": 3.3825,
+    "cols": 120,
+    "rows": 44
+  },
+  "move": {
+    "source": "tools",
+    "start": 9.748,
+    "duration": 1.9931,
+    "cols": 120,
+    "rows": 44
+  },
+  "rotate": {
+    "source": "tools",
+    "start": 11.7411,
+    "duration": 2.4069,
+    "cols": 120,
+    "rows": 44
+  },
+  "marquee": {
+    "source": "tools",
+    "start": 14.148,
+    "duration": 3.1027,
+    "cols": 120,
+    "rows": 44
+  },
+  "lasso": {
+    "source": "tools",
+    "start": 17.2507,
+    "duration": 3.7344,
+    "cols": 120,
+    "rows": 44
+  },
+  "circle": {
+    "source": "tools",
+    "start": 20.9851,
+    "duration": 3.1085,
+    "cols": 120,
+    "rows": 44
+  },
+  "polygon": {
+    "source": "tools",
+    "start": 24.0936,
+    "duration": 4.7255,
+    "cols": 120,
+    "rows": 44
+  },
+  "fill": {
+    "source": "tools",
+    "start": 28.8191,
+    "duration": 2.2839,
+    "cols": 120,
+    "rows": 44
+  },
+  "line": {
+    "source": "tools",
+    "start": 31.103,
+    "duration": 2.6366,
+    "cols": 120,
+    "rows": 44
+  },
+  "eraser": {
+    "source": "tools",
+    "start": 33.7396,
+    "duration": 2.5164,
+    "cols": 120,
+    "rows": 44
+  },
+  "eyedropper": {
+    "source": "tools",
+    "start": 36.256,
+    "duration": 2.8115,
+    "cols": 120,
+    "rows": 44
+  },
+  "spray": {
+    "source": "tools",
+    "start": 39.0675,
+    "duration": 2.4249,
+    "cols": 120,
+    "rows": 44
+  },
+  "braille": {
+    "source": "tools",
+    "start": 41.4924,
+    "duration": 3.7731,
+    "cols": 120,
+    "rows": 44
+  },
+  "text": {
+    "source": "tools",
+    "start": 45.2655,
+    "duration": 3.6242,
+    "cols": 120,
+    "rows": 44
+  },
+  "emitter": {
+    "source": "tools",
+    "start": 48.8897,
+    "duration": 3.6831,
+    "cols": 120,
+    "rows": 44
+  },
+  "lighting": {
+    "source": "tools",
+    "start": 52.5728,
+    "duration": 4.5944,
+    "cols": 120,
+    "rows": 44
+  },
+  "build": {
+    "source": "build",
+    "start": 0,
+    "duration": 38.4555,
+    "cols": 120,
+    "rows": 44
+  },
+  "controls": {
+    "source": "controls",
+    "start": 0,
+    "duration": 20.2686,
+    "cols": 144,
+    "rows": 50
+  },
+  "effects": {
+    "source": "effects",
+    "start": 0,
+    "duration": 19.7851,
+    "cols": 144,
+    "rows": 50
+  },
+  "ensemble": {
+    "source": "ensemble",
+    "start": 0,
+    "duration": 25.3207,
+    "cols": 144,
+    "rows": 50
+  },
+  "studio": {
+    "source": "studio",
+    "start": 0,
+    "duration": 25.1829,
+    "cols": 144,
+    "rows": 50
+  },
+  "tour": {
+    "source": "tour",
+    "start": 0,
+    "duration": 18.67,
+    "cols": 144,
+    "rows": 40
+  }
+}

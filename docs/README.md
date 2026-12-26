@@ -3,6 +3,11 @@
 What each file here is, so readers can tell user docs from agent working
 files.
 
+## User documentation
+
+The [documentation site](../docs-site/README.md) includes searchable guides,
+Ghostty and GIF replays, and the [Orbit tutorial files](../docs-site/public/project/README.md).
+
 ## Start here
 
 | File | What |

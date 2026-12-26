@@ -1,0 +1,15 @@
+name: figby-docs
+services:
+  docs:
+    build:
+      context: ..
+      dockerfile: docs-site/Dockerfile
+    image: figby-docs:local
+    ports:
+      - "127.0.0.1:${DOCS_PORT:-4173}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

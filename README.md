@@ -14,6 +14,19 @@ control files, and the full CLI interface.
 Original C source lives in `c-figlet/` for reference; the Rust port lives in
 `figby-rs/`.
 
+## Documentation site
+
+[Run the documentation site](docs-site/README.md) with Docker. Its
+recorded walkthroughs cover all 16 tools. The five-part Orbit tutorial
+starts with an installed font and ends with a keyboard-controlled terminal
+app. [Download the project](docs-site/public/orbit.zip) to follow along.
+
+```sh
+docker compose -f docs-site/compose.yaml up --build -d
+```
+
+Open [localhost:4173](http://localhost:4173).
+
 ## Features
 
 - Full FIGlet 2.2.5 CLI flag coverage (27 flags; `-F` is removed, matching C

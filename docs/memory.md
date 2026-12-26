@@ -25,3 +25,7 @@ takes in `assets/e2e-art/timelapse/astra` exercise the editor via MCP.
 
 The View menu remembers the control style beside the config file. The icon
 set determines the glyphs independently of caption style.
+
+## Documentation site
+
+The docs-site directory owns the TanStack Start guide registry, player and Docker deployment. Its Compose project serves localhost port 4173 separately from the root editor container. The Orbit course uses a 72 × 24 console and four editable layers.

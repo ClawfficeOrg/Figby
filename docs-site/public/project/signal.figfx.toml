@@ -1,0 +1,4 @@
+[[effect]]
+name = "signal"
+trigger = "on_save"
+source = "fx::coalesce(800).with_area(canvas)"

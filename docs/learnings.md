@@ -28,3 +28,7 @@ against live playback using a deterministic shader.
 Measure terminal columns for both painting and hit testing. A Nerd Font
 glyph can occupy several UTF-8 bytes in a single column. Pin the control
 style in recordings that use absolute mouse positions.
+
+## Documentation site
+
+List every documentation route during prerendering because collapsed navigation hides links from crawlers. For a clipped asciinema replay, process earlier output events before showing the clip. Terminal redraws depend on state from previous frames.
