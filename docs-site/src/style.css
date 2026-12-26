@@ -956,3 +956,9 @@ aside.visible .mobile {
     font-size: 9px;
   }
 }
+
+.origin-link {
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

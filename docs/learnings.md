@@ -1,5 +1,12 @@
 # Figby implementation notes
 
+## Browser saves
+
+The TUI writes a temporary file and renames it over the destination.
+Track both sides of the rename and persist the final names together in
+one IndexedDB transaction. Report success only after that transaction
+commits. Directory operations must also respect the immutable font folder.
+
 ## Docking a live Ghostty terminal
 
 Observe the host and use `FitAddon.proposeDimensions()` when a pane changes

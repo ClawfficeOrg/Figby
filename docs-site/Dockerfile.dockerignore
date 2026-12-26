@@ -16,10 +16,17 @@ docs-site/.env*
 docs-site/src/generated
 !figby-rs/
 !figby-rs/Cargo.*
-!figby-rs/assets/fonts/**
+!figby-rs/assets/**
+!figby-rs/browser-terminal/**
 !figby-rs/figseq/**
 !figby-rs/src/**
 !figby-rs/benches/**
 
 figby-rs/target
 figby-rs/tests
+!figby-rs/tests/fixtures/
+!figby-rs/tests/fixtures/FiraMono-Regular.ttf
+!figby-rs/tests/fixtures/LICENSE-FiraMono.txt
+!fonts/
+!fonts/*.flf
+docs-site/public/fonts/collection

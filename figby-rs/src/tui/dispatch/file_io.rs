@@ -25,7 +25,7 @@ impl TuiApp {
                 self.ctx.async_rx = Some(rx);
                 self.ctx.throbber.start("Saving...");
                 self.frame.dirty = true;
-                std::thread::spawn(move || {
+                crate::tui::run_job(move || {
                     let result = file_ops::save_font(&font, &path)
                         .map(|_| path)
                         .map_err(|e| e.to_string());
@@ -49,6 +49,10 @@ impl TuiApp {
         };
         // A never-saved font (e.g. one built from a system font) starts in
         // the FIGlet font directory the font lookup searches, not the cwd.
+        // The browser font collection is immutable. Save a local copy instead.
+        #[cfg(target_os = "wasi")]
+        let font_dir: Option<std::path::PathBuf> = None;
+        #[cfg(not(target_os = "wasi"))]
         let font_dir = crate::font::resolve_figlet_font_dir();
         self.dialogs.file_ops.enter_save_font_as(
             self.editor.font_editor.current_path.as_deref(),
@@ -292,7 +296,7 @@ impl TuiApp {
         self.ctx.async_rx = Some(rx);
         self.ctx.throbber.start("Saving...");
         self.frame.dirty = true;
-        std::thread::spawn(move || {
+        crate::tui::run_job(move || {
             let result = file_ops::save_font(&font, &result_path)
                 .map(|_| result_path)
                 .map_err(|e| e.to_string());
@@ -340,7 +344,7 @@ impl TuiApp {
         self.ctx.throbber.start("Loading...");
         self.frame.dirty = true;
         let path_clone = path.clone();
-        std::thread::spawn(move || {
+        crate::tui::run_job(move || {
             let result = (|| -> Result<(crate::font::FIGfont, std::path::PathBuf), String> {
                 // Same reader as the CLI: bounded, ZIP-aware, and Latin-1
                 // tolerant (read_to_string rejected 8-bit fonts outright).
@@ -503,7 +507,7 @@ impl TuiApp {
                 self.ctx.async_rx = Some(rx);
                 self.ctx.throbber.start("Loading...");
                 self.frame.dirty = true;
-                std::thread::spawn(move || {
+                crate::tui::run_job(move || {
                     let result =
                         (|| -> Result<(crate::font::FIGfont, std::path::PathBuf), String> {
                             let bytes = crate::font::read_zip_entry(&zip_path, &entry_name)

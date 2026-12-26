@@ -1528,6 +1528,9 @@ impl TuiApp {
             recent_files.set_max(max);
         }
 
+        #[cfg(target_os = "wasi")]
+        let git_branch = None;
+        #[cfg(not(target_os = "wasi"))]
         let git_branch = std::process::Command::new("git")
             .args(["rev-parse", "--abbrev-ref", "HEAD"])
             .output()
@@ -1589,6 +1592,9 @@ impl TuiApp {
                     palette,
                     font_editor,
                     image_editor: image_editor::ImageEditor::new(),
+                    #[cfg(target_os = "wasi")]
+                    text_tool: tools::text::TextToolState::new("/fonts"),
+                    #[cfg(not(target_os = "wasi"))]
                     text_tool: tools::text::TextToolState::new(concat!(
                         env!("CARGO_MANIFEST_DIR"),
                         "/../fonts"

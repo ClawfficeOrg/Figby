@@ -1,9 +1,13 @@
+use ratatui::crossterm::event::{self, Event, KeyEventKind};
+#[cfg(not(target_os = "wasi"))]
 use ratatui::crossterm::event::{
-    self, DisableBracketedPaste, DisableMouseCapture, EnableBracketedPaste, EnableMouseCapture,
-    Event, KeyEventKind,
+    DisableBracketedPaste, DisableMouseCapture, EnableBracketedPaste, EnableMouseCapture,
 };
+#[cfg(not(target_os = "wasi"))]
 use ratatui::crossterm::execute;
-use std::io::{self, Write};
+use std::io;
+#[cfg(not(target_os = "wasi"))]
+use std::io::Write;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -14,8 +18,10 @@ use super::*;
 /// returns. Previously cleanup ran only on the normal tail of the
 /// event loop, so a read/render error left the user's terminal in raw
 /// mode (GPT review F-25).
+#[cfg(not(target_os = "wasi"))]
 struct TerminalRestoreGuard;
 
+#[cfg(not(target_os = "wasi"))]
 impl Drop for TerminalRestoreGuard {
     fn drop(&mut self) {
         let _ = execute!(io::stdout(), DisableBracketedPaste, DisableMouseCapture);
@@ -28,6 +34,7 @@ impl TuiApp {
     /// Install a panic hook that restores terminal state before
     /// delegating to the previous hook, so a panic during render/event
     /// handling cannot leave raw mode enabled (GPT review F-25).
+    #[cfg(not(target_os = "wasi"))]
     fn install_panic_hook() {
         let prev_hook = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
@@ -37,6 +44,7 @@ impl TuiApp {
         }));
     }
 
+    #[cfg(not(target_os = "wasi"))]
     pub fn run(&mut self) -> io::Result<()> {
         Self::install_panic_hook();
         // The guard owns ALL teardown: nothing below needs a manual
@@ -54,98 +62,103 @@ impl TuiApp {
         while !self.ui.should_quit {
             self.handle_event()?;
 
-            let now = Instant::now();
-            // Hot reload of the loaded `.figfx.toml` (throttled inside).
-            self.poll_fx_script(now);
-            // FX script editor live preview: recompile after the debounce.
-            self.poll_fx_editor(now);
-            // Scheduler-driven export preview (GPT review F-26): the export
-            // dialog's frame preview advances on elapsed time here, from the
-            // event loop, never from inside the render pass — previously it
-            // ticked during render_overlays, so it stalled whenever redraws
-            // were suppressed (RenderMode::Dirty with nothing dirty).
-            let preview_advanced = if self.dialogs.export_dialog.active {
-                let elapsed = now.saturating_duration_since(self.frame.last_draw_time);
-                self.dialogs.export_dialog.preview_tick(elapsed)
-            } else {
-                false
-            };
-            if preview_advanced {
-                self.frame.dirty = true;
-            }
-            // Same throttle pattern as the throbber below: redraw at most
-            // once per the animation's own frame interval, rather than
-            // busy-looping — `advance()` only actually changes
-            // current_frame once real elapsed time crosses that interval.
-            let inline_playing_due = self.animation.inline_player.as_ref().is_some_and(|p| {
-                p.is_playing()
-                    && now.saturating_duration_since(self.frame.last_draw_time)
-                        >= p.frame_interval()
-            });
-            // Astra moves particles at 24 fps. The classic title uses 12 fps.
-            let welcome_anim_due = self.welcome.screen.show
-                && now.saturating_duration_since(self.frame.last_draw_time)
-                    >= Duration::from_millis(if self.welcome.screen.astra.active {
-                        41
-                    } else {
-                        80
-                    });
-            let needs_redraw = match self.ctx.render_mode {
-                RenderMode::Fast => true,
-                RenderMode::Dirty => {
-                    self.frame.dirty
-                        || self.welcome.fade_in.is_some()
-                        || self.welcome.fx.is_some()
-                        || self.frame.effects.needs_redraw()
-                        || (self.editor.motion_preview.is_some()
-                            && self.ui.mode == AppMode::ImageEditor
-                            && now.saturating_duration_since(self.frame.last_draw_time)
-                                >= Duration::from_millis(32))
-                        || welcome_anim_due
-                        || inline_playing_due
-                        || (self.ctx.throbber.is_active()
-                            && now.saturating_duration_since(self.frame.last_draw_time)
-                                >= Duration::from_millis(100))
-                }
-            };
-
-            if needs_redraw {
-                if let Some(player) = self.animation.inline_player.as_ref() {
-                    if player.is_playing() {
-                        let elapsed = now.saturating_duration_since(self.frame.last_draw_time);
-                        let advanced = player.advance(elapsed);
-                        self.animation.timeline_state.current_frame = player.source_frame();
-                        if advanced > 0 {
-                            self.frame.force_full_redraw = true;
-                        }
-                        let (cur, total) = player.progress();
-                        if total > 0 && cur >= total.saturating_sub(1) && !player.is_looping() {
-                            // Natural end of a non-looping playthrough: stop
-                            // ticking (stays visible on the last frame until
-                            // the user dismisses with Esc/q) instead of
-                            // redrawing forever at the animation's fps.
-                            player.pause();
-                        }
-                    }
-                }
-                if self.frame.force_full_redraw {
-                    // Something outside our Terminal (the animation player)
-                    // wrote to the screen directly; ratatui's diff cache no
-                    // longer matches reality. clear() resets that cache so
-                    // the draw below is a full repaint, not a stale diff.
-                    terminal.clear()?;
-                    self.frame.force_full_redraw = false;
-                }
-                terminal.draw(|f| self.render(f))?;
-                self.frame.dirty = false;
-                self.frame.last_draw_time = now;
-            } else {
+            if !self.draw_frame(&mut terminal)? {
                 std::thread::sleep(Duration::from_millis(5));
             }
         }
-
-        // Teardown happens in TerminalRestoreGuard::drop.
         Ok(())
+    }
+
+    pub(super) fn draw_frame<B: ratatui::backend::Backend>(
+        &mut self,
+        terminal: &mut ratatui::Terminal<B>,
+    ) -> Result<bool, B::Error> {
+        let now = Instant::now();
+        // Hot reload of the loaded `.figfx.toml` (throttled inside).
+        self.poll_fx_script(now);
+        // FX script editor live preview: recompile after the debounce.
+        self.poll_fx_editor(now);
+        // Scheduler-driven export preview (GPT review F-26): the export
+        // dialog's frame preview advances on elapsed time here, from the
+        // event loop, never from inside the render pass — previously it
+        // ticked during render_overlays, so it stalled whenever redraws
+        // were suppressed (RenderMode::Dirty with nothing dirty).
+        let preview_advanced = if self.dialogs.export_dialog.active {
+            let elapsed = now.saturating_duration_since(self.frame.last_draw_time);
+            self.dialogs.export_dialog.preview_tick(elapsed)
+        } else {
+            false
+        };
+        if preview_advanced {
+            self.frame.dirty = true;
+        }
+        // Same throttle pattern as the throbber below: redraw at most
+        // once per the animation's own frame interval, rather than
+        // busy-looping — `advance()` only actually changes
+        // current_frame once real elapsed time crosses that interval.
+        let inline_playing_due = self.animation.inline_player.as_ref().is_some_and(|p| {
+            p.is_playing()
+                && now.saturating_duration_since(self.frame.last_draw_time) >= p.frame_interval()
+        });
+        // Astra moves particles at 24 fps. The classic title uses 12 fps.
+        let welcome_anim_due = self.welcome.screen.show
+            && now.saturating_duration_since(self.frame.last_draw_time)
+                >= Duration::from_millis(if self.welcome.screen.astra.active {
+                    41
+                } else {
+                    80
+                });
+        let needs_redraw = match self.ctx.render_mode {
+            RenderMode::Fast => true,
+            RenderMode::Dirty => {
+                self.frame.dirty
+                    || self.welcome.fade_in.is_some()
+                    || self.welcome.fx.is_some()
+                    || self.frame.effects.needs_redraw()
+                    || (self.editor.motion_preview.is_some()
+                        && self.ui.mode == AppMode::ImageEditor
+                        && now.saturating_duration_since(self.frame.last_draw_time)
+                            >= Duration::from_millis(32))
+                    || welcome_anim_due
+                    || inline_playing_due
+                    || (self.ctx.throbber.is_active()
+                        && now.saturating_duration_since(self.frame.last_draw_time)
+                            >= Duration::from_millis(100))
+            }
+        };
+
+        if needs_redraw {
+            if let Some(player) = self.animation.inline_player.as_ref() {
+                if player.is_playing() {
+                    let elapsed = now.saturating_duration_since(self.frame.last_draw_time);
+                    let advanced = player.advance(elapsed);
+                    self.animation.timeline_state.current_frame = player.source_frame();
+                    if advanced > 0 {
+                        self.frame.force_full_redraw = true;
+                    }
+                    let (cur, total) = player.progress();
+                    if total > 0 && cur >= total.saturating_sub(1) && !player.is_looping() {
+                        // Natural end of a non-looping playthrough: stop
+                        // ticking (stays visible on the last frame until
+                        // the user dismisses with Esc/q) instead of
+                        // redrawing forever at the animation's fps.
+                        player.pause();
+                    }
+                }
+            }
+            if self.frame.force_full_redraw {
+                // Something outside our Terminal (the animation player)
+                // wrote to the screen directly; ratatui's diff cache no
+                // longer matches reality. clear() resets that cache so
+                // the draw below is a full repaint, not a stale diff.
+                terminal.clear()?;
+                self.frame.force_full_redraw = false;
+            }
+            terminal.draw(|f| self.render(f))?;
+            self.frame.dirty = false;
+            self.frame.last_draw_time = now;
+        }
+        Ok(needs_redraw)
     }
 
     pub fn trigger_quit(&mut self) {
@@ -345,7 +358,11 @@ impl TuiApp {
                             self.dialogs.export_dialog.frame_delays.clear();
                             self.editor.unsaved = false;
                             self.editor.font_editor.load_font(font);
-                            self.editor.font_editor.current_path = Some(path.clone());
+                            #[cfg(target_os = "wasi")]
+                            let bundled = path.starts_with("/fonts") || path.starts_with("fonts");
+                            #[cfg(not(target_os = "wasi"))]
+                            let bundled = false;
+                            self.editor.font_editor.current_path = (!bundled).then(|| path.clone());
                             self.editor.recomposite_canvas();
                             self.dialogs.recent_files.push(path);
                             self.dialogs.recent_files.save_to_disk();
@@ -461,7 +478,7 @@ impl TuiApp {
                         self.ctx.async_rx = Some(rx);
                         self.ctx.throbber.start("Auto-saving...");
                         self.frame.dirty = true;
-                        std::thread::spawn(move || {
+                        crate::tui::run_job(move || {
                             let _ = file_ops::save_font(&font, &path);
                             let _ = tx.send(AsyncResult::AutoSaveComplete);
                         });

@@ -15,7 +15,7 @@ import {
   SquareTerminal,
   X,
 } from "lucide-react";
-import { LiveTerminal } from "./live-terminal";
+import { EditorPane } from "./full-editor";
 import "./workspace.css";
 
 const sides = {
@@ -145,7 +145,7 @@ export function Workspace() {
                   <X />
                 </button>
               </div>
-              <LiveTerminal />
+              <EditorPane />
             </div>
           </>
         )}

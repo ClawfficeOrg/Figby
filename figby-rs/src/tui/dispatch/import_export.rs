@@ -16,7 +16,7 @@ impl TuiApp {
         self.ctx.async_rx = Some(rx);
         self.ctx.throbber.start("Converting font...");
         self.frame.dirty = true;
-        std::thread::spawn(move || {
+        crate::tui::run_job(move || {
             let result = (|| -> Result<(crate::font::FIGfont, std::path::PathBuf), String> {
                 let charset = crate::font_gen::resolve_charset(&charset_name)
                     .unwrap_or(rascii_art::charsets::DEFAULT);
@@ -47,7 +47,7 @@ impl TuiApp {
         self.ctx.async_rx = Some(rx);
         self.ctx.throbber.start("Generating font...");
         self.frame.dirty = true;
-        std::thread::spawn(move || {
+        crate::tui::run_job(move || {
             let charset = crate::font_gen::resolve_charset(&charset_name)
                 .unwrap_or(rascii_art::charsets::DEFAULT);
             let result = crate::font_gen::system_font_to_figfont(&family, size, charset)
@@ -380,7 +380,7 @@ impl TuiApp {
         self.ctx.async_rx = Some(rx);
         self.ctx.throbber.start("Exporting...");
         self.frame.dirty = true;
-        std::thread::spawn(move || {
+        crate::tui::run_job(move || {
             let result = (|| -> Result<(), String> {
                 if path_buf.as_os_str().is_empty() {
                     return Err("no path specified".to_string());

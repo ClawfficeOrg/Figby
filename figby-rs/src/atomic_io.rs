@@ -42,12 +42,11 @@ pub fn atomic_write(dest: &Path, data: &[u8]) -> io::Result<()> {
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.subsec_nanos())
             .unwrap_or(0);
-        let candidate = parent.join(format!(
-            ".figby_tmp_{}_{}_{}_{attempt}",
-            std::process::id(),
-            nanos,
-            n
-        ));
+        #[cfg(target_os = "wasi")]
+        let pid = 0;
+        #[cfg(not(target_os = "wasi"))]
+        let pid = std::process::id();
+        let candidate = parent.join(format!(".figby_tmp_{}_{}_{}_{attempt}", pid, nanos, n));
         match OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -80,6 +79,7 @@ pub fn atomic_write(dest: &Path, data: &[u8]) -> io::Result<()> {
         // Keep the destination's mode: the temp file was created with the
         // default (umask) permissions, so saving over a 0600 file would
         // otherwise silently widen it.
+        #[cfg(not(target_os = "wasi"))]
         if let Ok(meta) = std::fs::metadata(dest) {
             std::fs::set_permissions(&tmp_path, meta.permissions())?;
         }

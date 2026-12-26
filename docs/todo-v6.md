@@ -496,6 +496,8 @@ IDs B0/B1/.../A1/S1 below map 1:1 to that doc). Severity: 🔴 blocker, 🟠 arc
 
 ## Documentation
 
+- [x] Run the Rust TUI in the browser with an immutable font collection and
+  browser-local project saves.
 - [x] Add a resizable Figby Web pane to the manual with live Ghostty input,
   four docking positions and continuous editing across guide changes.
 

@@ -31,17 +31,21 @@ function add(
 add(
   "introduction",
   "Introduction",
-  "Figby is a terminal art editor and FIGlet renderer. Turn fonts into ASCII banners, draw with characters and bring layered scenes to life.",
+  "In 1991, Glenn Chappell took inspiration from Frank’s email signature. With help from Ian Chai, he wrote FIGlet, a command-line program that draws big letters with ordinary characters. Its name stands for Frank, Ian and Glenn’s Letters.",
   "dusk",
   [
     section(
       "Start here",
-      "Choose a starting point based on what you want to make.",
+      "Try a banner below, explore the drawing tools, or build Orbit, a working terminal interface, in five lessons.",
     ),
     section(
       "Your first banner",
-      "With Figby installed, give it a word. The built-in standard font works even without a local font collection. Try a short word, compare the slant font and send the result to a file.",
+      "Choose Figby Web → Banner and type Hello. Switch between standard, banner and big to see how each font builds letters from rows of text. On the command line, the first command prints the banner and the second saves it.",
       'figby "Hello"\nfigby "Hello" > welcome.txt',
+    ),
+    section(
+      "Drawing in the browser",
+      "Choose Figby Web → Full TUI. Press C then Enter to create a canvas. Drag to draw and choose Save. Confirm the filename and wait for Saved in browser. To reopen a Figmap, press F on the welcome screen, select the file and press Enter twice. Saved files stay in this browser for this site. Clearing site data removes them. The editor reads bundled fonts from /fonts and has no access to your computer’s files.",
     ),
     section(
       "How Figby works",
@@ -622,7 +626,7 @@ add(
     ),
     section(
       "What you need",
-      "Use Figby 6.6.1, a UTF-8 terminal and Python 3.10 or newer with curses on macOS or Linux. The demo uses simulated station data and requires no network connection.",
+      "Use Figby 6.6.1 or later, a UTF-8 terminal and Python 3.10 or newer with curses on macOS or Linux. The demo uses simulated station data and requires no network connection.",
     ),
   ],
   "/orbit.zip",

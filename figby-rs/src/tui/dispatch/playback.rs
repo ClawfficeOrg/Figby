@@ -61,6 +61,14 @@ impl TuiApp {
         // here would add a channel + lifecycle surface purely to reproduce
         // the same blocking behavior, with a real risk of the two writers
         // racing on stdout if not synchronized carefully.
+        #[cfg(target_os = "wasi")]
+        {
+            let player = AnimationPlayer::new(frames, fps).with_frame_delays(delays);
+            player.play();
+            self.animation.inline_player = Some(player);
+            self.dialogs.export_dialog.active = false;
+        }
+        #[cfg(not(target_os = "wasi"))]
         if let Err(e) = player::play_fullscreen_timed(frames, fps, Some(delays)) {
             let _ = e;
         }

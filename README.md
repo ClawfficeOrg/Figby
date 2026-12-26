@@ -4,15 +4,25 @@
 [![Crates.io](https://img.shields.io/crates/v/figby)](https://crates.io/crates/figby)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 
-> Rust port of FIGlet 2.2.5 — ASCII art banner generator
+In 1991, a friend’s email signature gave Glenn Chappell the idea for
+**FIGlet**. With help from Ian Chai, he wrote a C program that turned
+ordinary text into big letters drawn with keyboard characters. The name
+stands for *Frank, Ian and Glenn’s Letters*. Frank supplied the signature.
 
-Figby renders text as large ASCII art characters using FIGfont (`.flf`) and
-TOIlet (`.tlf`) font files. It is a **safe, modern Rust rewrite** of FIGlet
-2.2.5 preserving all features: kerning, smushing, multi-byte character support,
-control files, and the full CLI interface.
+FIGlet fonts describe each letter as a stack of text rows. The program
+can move letters closer together to fill gaps (kerning) or merge their
+edges (smushing). Try the same word in two fonts to see the difference.
 
-Original C source lives in `c-figlet/` for reference; the Rust port lives in
-`figby-rs/`.
+```sh
+figby "Hello"
+figby -f slant "Hello"
+```
+
+Figby brings the FIGlet 2.2.5 renderer to Rust and adds an interactive
+editor for drawing, layers and animation. It reads FIGfont (`.flf`) and
+TOIlet (`.tlf`) files, supports UTF-8 and retains FIGlet’s command-line
+options and control files. See the [original manual](figlet.6#L993),
+[original C source](c-figlet/figlet.c) and [Rust implementation](figby-rs/).
 
 ## Documentation site
 
@@ -26,7 +36,9 @@ app. [Download the project](docs-site/public/orbit.zip) to follow along.
 docker compose -f docs-site/compose.yaml up --build -d
 ```
 
-Open [localhost:4173](http://localhost:4173).
+Open [localhost:4173](http://localhost:4173) and choose **Figby Web** to
+use the full editor beside a guide. The browser reads bundled fonts from
+`/fonts` and keeps your saved projects in IndexedDB for that site.
 
 ## Features
 
@@ -421,7 +433,7 @@ Active development — a safe, idiomatic Rust FIGlet port that has grown into
 a full ASCII-art TUI editor.
 
 Run `figby -v` to check the installed release. The Cargo package version
-(currently `6.7.0`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
+(currently `6.8.0`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
 milestone markers for the animation-editor line, not package versions — the
 package continued on the `6.0.x` hardening line after `7.0.0-rc.1`.
 

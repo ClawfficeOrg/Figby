@@ -1,4 +1,4 @@
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 use std::path::Path;
 
 pub use ::figseq::*;
@@ -9,7 +9,7 @@ pub use ::figseq::*;
 // on wasm32, so the bake items are native-only. The format itself
 // (re-exported from the `figseq` crate above) is available everywhere.
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 #[derive(Debug)]
 pub enum BakeError {
     Figmap(crate::figmap::FigmapError),
@@ -19,7 +19,7 @@ pub enum BakeError {
     Motion(String),
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 impl std::fmt::Display for BakeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -31,17 +31,17 @@ impl std::fmt::Display for BakeError {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 impl std::error::Error for BakeError {}
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 impl From<crate::figmap::FigmapError> for BakeError {
     fn from(e: crate::figmap::FigmapError) -> Self {
         BakeError::Figmap(e)
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 impl From<FigSeqError> for BakeError {
     fn from(e: FigSeqError) -> Self {
         BakeError::FigSeq(e)
@@ -51,9 +51,9 @@ impl From<FigSeqError> for BakeError {
 /// Lighting parameters used when a figmap carries lights. These match
 /// `LightingState::default()`; a figmap does not store them, so a bake uses the
 /// defaults rather than inventing per-document values.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 const BAKE_MAX_SHADOW_DISTANCE: u16 = 50;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 const BAKE_HEIGHT_SCALE: f32 = 0.5;
 
 /// Flatten a `.figmap` into a frame sequence.
@@ -77,7 +77,7 @@ pub struct PlaybackIntent {
     pub hold_last_frame_cs: u16,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 pub fn bake_figmap(
     figmap_path: &Path,
     out_path: Option<&Path>,

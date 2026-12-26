@@ -371,7 +371,7 @@ function Header({
           className="version"
           title="Changelog"
         >
-          v6.7.0
+          v6.8.0
         </a>
         <nav>
           {[
@@ -582,6 +582,19 @@ export function Reader({ slug }: { slug: string }) {
               {page.key && <kbd>{page.key.toLowerCase()}</kbd>}
             </h1>
             <p className="lede">{page.intro}</p>
+            {home && (
+              <p>
+                Figby carries that idea into a Rust editor for banners, drawings
+                and animation. Read the{" "}
+                <a
+                  className="origin-link"
+                  href={repo + "/blob/astra-redesign/figlet.6#L993"}
+                >
+                  original FIGlet manual
+                </a>{" "}
+                or open Figby Web to try it here.
+              </p>
+            )}
             <Player
               key={slug}
               clip={page.clip}
@@ -607,7 +620,7 @@ export function Reader({ slug }: { slug: string }) {
                     <Hash />
                   </a>
                 </h2>
-                {!(home && i === 0) && <p>{body}</p>}
+                <p>{body}</p>
                 {code && <Code code={code} />}
                 {home && i === 1 && (
                   <Player clip="hello" label="Render your first Figby banner" />

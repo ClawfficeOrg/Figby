@@ -42,14 +42,14 @@ pub const DEFAULT_CHAR_MAP: &str = " .-:=+*#%@";
 /// RGB pixel type alias: (red, green, blue) each 0-255.
 pub type RgbPixel = (u8, u8, u8);
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), target_os = "wasi"))]
 fn get_terminal_width() -> Option<usize> {
     ratatui::crossterm::terminal::size()
         .map(|(w, _)| w as usize)
         .ok()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(target_os = "wasi")))]
 fn get_terminal_width() -> Option<usize> {
     None
 }

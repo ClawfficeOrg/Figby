@@ -1,14 +1,20 @@
 use std::cell::Cell;
-use std::io::{self, Write};
-use std::time::{Duration, Instant};
+use std::io;
+use std::time::Duration;
+#[cfg(not(target_os = "wasi"))]
+use std::{io::Write, time::Instant};
 
+#[cfg(not(target_os = "wasi"))]
 use ratatui::backend::CrosstermBackend;
 use ratatui::buffer::Buffer;
-use ratatui::crossterm::event::{self, Event, KeyCode};
+use ratatui::crossterm::event::KeyCode;
+#[cfg(not(target_os = "wasi"))]
+use ratatui::crossterm::event::{self, Event};
 use ratatui::crossterm::terminal;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 use ratatui::widgets::Widget;
+#[cfg(not(target_os = "wasi"))]
 use ratatui::Terminal;
 
 use super::canvas::CanvasCell;
@@ -512,12 +518,14 @@ impl TerminalSession {
 /// `try_query_terminal_cells`) — then renders all frames at the given FPS
 /// and handles keyboard input. Does NOT manage alternate screen — caller is
 /// responsible for that.
+#[cfg(not(target_os = "wasi"))]
 pub fn play_fullscreen(frames: Vec<AnimationFrame>, fps: u8) -> io::Result<()> {
     play_fullscreen_timed(frames, fps, None)
 }
 
 /// `play_fullscreen` with per-frame hold times (centiseconds) so imported
 /// GIF timing isn't flattened to a uniform FPS (GPT review F-26).
+#[cfg(not(target_os = "wasi"))]
 pub fn play_fullscreen_timed(
     frames: Vec<AnimationFrame>,
     fps: u8,
@@ -599,7 +607,7 @@ pub fn play_fullscreen_timed(
 }
 
 /// Convert a ratatui `Color` to ANSI foreground escape code string.
-fn color_fg_ansi(c: &Color) -> String {
+pub(super) fn color_fg_ansi(c: &Color) -> String {
     match c {
         Color::Reset => "\x1b[39m".into(),
         Color::Black => "\x1b[30m".into(),
@@ -623,7 +631,7 @@ fn color_fg_ansi(c: &Color) -> String {
 }
 
 /// Convert a ratatui `Color` to ANSI background escape code string.
-fn color_bg_ansi(c: &Color) -> String {
+pub(super) fn color_bg_ansi(c: &Color) -> String {
     match c {
         Color::Reset => "\x1b[49m".into(),
         Color::Black => "\x1b[40m".into(),
@@ -724,6 +732,7 @@ pub fn render_frame_inline(frame: &AnimationFrame, max_w: usize, max_h: usize) -
 /// row and column. Line feeds scroll at the bottom margin but never move the
 /// cursor sideways in raw mode, and cursor-up then returns to the first row of
 /// the box. Empty when the box is one row tall.
+#[cfg(not(target_os = "wasi"))]
 fn inline_reserve_rows(box_h: usize) -> String {
     let extra = box_h.saturating_sub(1);
     if extra == 0 {
@@ -747,6 +756,7 @@ fn inline_reserve_rows(box_h: usize) -> String {
 /// natural end to wait for), and the normal interactive controls are
 /// bypassed — any keypress exits immediately. This is the "banner" mode:
 /// loop until dismissed, rather than play-once-and-return.
+#[cfg(not(target_os = "wasi"))]
 pub fn play_raw(frames: Vec<AnimationFrame>, fps: u8, loop_playback: bool) -> io::Result<()> {
     play_raw_timed(
         frames,
@@ -804,6 +814,7 @@ impl PlayOptions {
 /// `show_timeline` adds a one-row playback timeline under the animation
 /// when `inline` is true (off by default). Fullscreen playback always
 /// shows its progress bar regardless of this flag.
+#[cfg(not(target_os = "wasi"))]
 pub fn play_raw_timed(
     frames: Vec<AnimationFrame>,
     fps: u8,
@@ -1012,6 +1023,7 @@ pub fn play_raw_timed(
 }
 
 /// Write a one-line progress bar for raw playback (bottom of terminal).
+#[cfg(not(target_os = "wasi"))]
 fn write_playback_progress_bar(
     player: &AnimationPlayer,
     cur: usize,
@@ -1053,6 +1065,7 @@ fn write_playback_progress_bar(
 /// bar, but as a fixed-`width` String with no absolute CUP — the caller
 /// positions the cursor relatively first. Padded with spaces so a longer
 /// previous row (e.g. after a speed change widens the suffix) is erased.
+#[cfg(not(target_os = "wasi"))]
 fn inline_progress_bar(player: &AnimationPlayer, cur: usize, total: usize, width: usize) -> String {
     let play_ch = if player.is_playing() { '⏸' } else { '▶' };
     let total_digits = total.to_string().len();

@@ -8,9 +8,10 @@
     "build": "npm run web && npm run build:site",
     "build:site": "node scripts/sync.mjs && vite build && tsc --noEmit",
     "start": "vite preview --outDir dist/client",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs && node scripts/check-editor.mjs"
   },
   "dependencies": {
+    "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@fontsource-variable/inter": "^6.0.0",
     "@fontsource/ibm-plex-mono": "^6.0.0",
     "@tanstack/react-router": "^1.172.1",

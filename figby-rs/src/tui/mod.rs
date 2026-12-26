@@ -52,7 +52,17 @@ pub mod undo;
 pub mod undo_panel;
 pub mod welcome;
 
+// The entire browser editor already runs on its own Web Worker.
+fn run_job(job: impl FnOnce() + Send + 'static) {
+    #[cfg(target_os = "wasi")]
+    job();
+    #[cfg(not(target_os = "wasi"))]
+    std::thread::spawn(job);
+}
+
 mod app_state;
+#[cfg(target_os = "wasi")]
+mod browser;
 mod dispatch;
 mod event_loop;
 mod workspace;

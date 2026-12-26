@@ -1,7 +1,13 @@
 # Figby documentation
 
-A standalone [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/guide/static-prerendering)
-site for Figby 6.7.0. All 41 routes render to static HTML at build time. Search,
+FIGlet began in 1991 when Glenn Chappell turned the idea behind Frank’s
+signature into a program for drawing large letters with ordinary text.
+Ian Chai helped develop it. The [original manual](../figlet.6#L993) explains
+the name, *Frank, Ian and Glenn’s Letters*. Figby carries that renderer
+into a Rust editor for terminal art and animation.
+
+This standalone [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/guide/static-prerendering)
+site for Figby 6.8.0 renders all 41 routes to static HTML at build time. Search,
 chapter selection, light and dark themes, and replay controls run in the browser.
 No application server, account, analytics service or external media host is needed.
 
@@ -10,17 +16,26 @@ No application server, account, analytics service or external media host is need
 Choose **Figby Web** in the header. On narrow screens use the terminal icon.
 The four pane buttons move the app to the left, right, top or bottom. Drag
 the divider or focus it and use the arrow keys. Double-click to reset the
-split. You can change guides or play a recording while editing. Closing the
-pane or reloading the page clears the session.
+split. Switch guides or play a recording while editing. The fullscreen
+button expands the editor. Ctrl+Shift+Space moves focus back to its toolbar.
 
-Type in the terminal or use the text field on a touchscreen. Up and Down
-select the standard, banner and big fonts. Left and Right move the cursor.
-Use **Clear** to start over or **Copy banner** to copy the complete output,
-even when a narrow pane clips the preview.
+**Full TUI** runs the Rust editor in a Web Worker with Ghostty. Press C
+then Enter to start a canvas and draw with the mouse. Use Ctrl+S or
+**Save** and confirm the filename. Wait for **Saved in browser** before
+closing or reloading. From the welcome screen press F, select a saved
+Figmap and press Enter to choose it, then Enter again to open it.
 
-The browser runs Figby’s Rust banner editor and Ghostty locally. The
-terminal accepts editor input only. System font import, drawing tools and
-layer animation require the native Figby TUI.
+The root folder holds files in this browser’s IndexedDB for this site.
+Use plain filenames. Clearing site data removes these files. Unsaved edits
+end with the session. The only external files the editor reads are the
+bundled fonts in the read-only `/fonts` folder. System font import uses
+the included Fira Mono face. Other local files, installed fonts, host
+paths and shell commands are unavailable. The app uses an in-memory text
+clipboard and an inline export preview. No editor server is required.
+
+**Banner** opens the compact banner editor. Type in the terminal or use
+the text field on a touchscreen. Up and Down select the standard, banner
+and big fonts. **Copy banner** copies the complete output.
 
 ## Run with Docker
 
@@ -67,7 +82,7 @@ Docker includes the Rust build stage. For a local build use Node 24 or newer,
 npm and the repository Rust toolchain. From this directory, run
 
 ```sh
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32-unknown-unknown wasm32-wasip1
 cargo install --locked --version 0.2.127 --root ../figby-rs/target/web-tools wasm-bindgen-cli
 npm ci
 npm run dev
@@ -75,13 +90,14 @@ npm run build
 npm run check
 ```
 
-Both dev and build compile the Rust library and generate browser bindings in
+Both dev and build compile the Rust TUI for WASI and the banner editor for wasm-bindgen in
 `src/generated/`. Rerun `npm run web` after Rust edits. Keep the CLI version
 in sync with `wasm-bindgen` in `figby-rs/Cargo.lock` and the Dockerfile.
 The production build starts a temporary loopback server for prerendering.
 If a Linux build resolves localhost to different addresses, set
 `NODE_OPTIONS=--dns-result-order=ipv4first` as in the Dockerfile.
-The checks read the built pages and validate links, canonical paths,
+The checks exercise the shipped editor, font restrictions and Figmap saves.
+They also validate links, canonical paths,
 replay ranges, step order, GIFs and coverage of all 16 tools. Edit `src/content.ts` to add a guide.
 This registry supplies the sidebar, local search, previous and next links,
 prerender list and sitemap. The router generates `src/routeTree.gen.ts`.

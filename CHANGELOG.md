@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.8.0] - 2026-12-25
+
+### Added
+- **Figby Web → Full TUI** runs the Rust editor in a browser worker. Draw with the mouse, edit layers and effects, and preview animations alongside the manual or in fullscreen.
+- Save Figmaps, fonts and exports in IndexedDB and reopen them from the same browser and site. A status message confirms when the browser finishes saving.
+- The manual opens with the story of FIGlet and shows how to make a first banner and save a drawing in the browser.
+
+### Changed
+- Browser file access is limited to the read-only `/fonts` collection and the browser’s own saved files. The font picker uses bundled Fira Mono. The desktop editor retains its normal filesystem access.
+- The compact three-font editor is available under **Banner**. The docs Docker build now compiles both WebAssembly targets.
+
 ## [6.7.0] - 2026-12-25
 
 ### Added

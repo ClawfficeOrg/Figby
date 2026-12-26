@@ -1,18 +1,28 @@
 use crate::font::{FIGcharacter, FIGfont, FontFormat, DEUTSCH_CHARS};
+#[cfg(not(target_os = "wasi"))]
 use font_kit::canvas::{Canvas, Format, RasterizationOptions};
+#[cfg(not(target_os = "wasi"))]
 use font_kit::error::{FontLoadingError, GlyphLoadingError, SelectionError};
+#[cfg(not(target_os = "wasi"))]
 use font_kit::font::Font;
+#[cfg(not(target_os = "wasi"))]
 use font_kit::handle::Handle;
+#[cfg(not(target_os = "wasi"))]
 use font_kit::hinting::HintingOptions;
+#[cfg(not(target_os = "wasi"))]
 use font_kit::source::SystemSource;
 use image::{DynamicImage, GrayImage, Luma};
+#[cfg(not(target_os = "wasi"))]
 use pathfinder_geometry::transform2d::Transform2F;
+#[cfg(not(target_os = "wasi"))]
 use pathfinder_geometry::vector::{Vector2F, Vector2I};
 use rascii_art::{charsets, RenderOptions};
 use std::collections::HashMap;
+#[cfg(not(target_os = "wasi"))]
 use std::fmt;
 use std::sync::OnceLock;
 
+#[cfg(not(target_os = "wasi"))]
 #[derive(Debug)]
 pub enum FontGenError {
     Selection(SelectionError),
@@ -22,6 +32,7 @@ pub enum FontGenError {
     NoGlyph(u32),
 }
 
+#[cfg(not(target_os = "wasi"))]
 impl fmt::Display for FontGenError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -34,6 +45,7 @@ impl fmt::Display for FontGenError {
     }
 }
 
+#[cfg(not(target_os = "wasi"))]
 impl std::error::Error for FontGenError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
@@ -45,18 +57,21 @@ impl std::error::Error for FontGenError {
     }
 }
 
+#[cfg(not(target_os = "wasi"))]
 impl From<SelectionError> for FontGenError {
     fn from(e: SelectionError) -> Self {
         FontGenError::Selection(e)
     }
 }
 
+#[cfg(not(target_os = "wasi"))]
 impl From<FontLoadingError> for FontGenError {
     fn from(e: FontLoadingError) -> Self {
         FontGenError::FontLoading(e)
     }
 }
 
+#[cfg(not(target_os = "wasi"))]
 impl From<GlyphLoadingError> for FontGenError {
     fn from(e: GlyphLoadingError) -> Self {
         FontGenError::GlyphLoading(e)
@@ -69,6 +84,7 @@ pub struct FontFamilyInfo {
     pub styles: Vec<String>,
 }
 
+#[cfg(not(target_os = "wasi"))]
 fn describe_style(font: &Font) -> String {
     let props = font.properties();
     format!(
@@ -77,6 +93,7 @@ fn describe_style(font: &Font) -> String {
     )
 }
 
+#[cfg(not(target_os = "wasi"))]
 fn family_is_monospace(name: &str, source: &SystemSource) -> bool {
     if name.to_lowercase().contains("mono") {
         return true;
@@ -92,6 +109,7 @@ fn family_is_monospace(name: &str, source: &SystemSource) -> bool {
     false
 }
 
+#[cfg(not(target_os = "wasi"))]
 fn load_styles(handles: &[Handle]) -> Vec<String> {
     handles
         .iter()
@@ -102,6 +120,7 @@ fn load_styles(handles: &[Handle]) -> Vec<String> {
         .collect()
 }
 
+#[cfg(not(target_os = "wasi"))]
 pub fn list_system_fonts() -> Result<Vec<FontFamilyInfo>, FontGenError> {
     let source = SystemSource::new();
     let family_names = source.all_families()?;
@@ -121,6 +140,7 @@ pub fn list_system_fonts() -> Result<Vec<FontFamilyInfo>, FontGenError> {
     Ok(result)
 }
 
+#[cfg(not(target_os = "wasi"))]
 pub fn list_monospace_fonts() -> Result<Vec<FontFamilyInfo>, FontGenError> {
     let source = SystemSource::new();
     let family_names = source.all_families()?;
@@ -369,6 +389,7 @@ pub fn resolve_charset(name: &str) -> Option<&'static [&'static str]> {
 ///
 /// The canvas is already sized to the FIGfont cell (charheight × glyph_width).
 /// Uses the given `charset` for luminance-to-character mapping.
+#[cfg(not(target_os = "wasi"))]
 fn canvas_to_figcharacter_cell(
     canvas: &Canvas,
     charheight: usize,
@@ -387,6 +408,13 @@ fn canvas_to_figcharacter_cell(
         }
     }
 
+    render_cell(img, charset)
+}
+
+fn render_cell(img: GrayImage, charset: &[&str]) -> FIGcharacter {
+    let canvas_w = img.width() as usize;
+    let canvas_h = img.height() as usize;
+    let charheight = canvas_h;
     let options = RenderOptions::new()
         .width(canvas_w as u32)
         .height(canvas_h as u32)
@@ -409,6 +437,7 @@ fn canvas_to_figcharacter_cell(
 const POINT_SIZE_MIN: f32 = 4.0;
 const POINT_SIZE_MAX: f32 = 200.0;
 
+#[cfg(not(target_os = "wasi"))]
 fn render_font_glyphs(
     font: &Font,
     point_size: f32,
@@ -548,6 +577,7 @@ fn render_font_glyphs(
 ///
 /// Searches system-installed fonts via font-kit's `SystemSource`.
 /// For font files (.ttf/.otf), use [`font_file_to_figfont`].
+#[cfg(not(target_os = "wasi"))]
 pub fn system_font_to_figfont(
     name: &str,
     point_size: f32,
@@ -567,6 +597,7 @@ pub fn system_font_to_figfont(
 }
 
 /// Load a font from a **file path** (.ttf, .otf) and render as a FIGfont.
+#[cfg(not(target_os = "wasi"))]
 pub fn font_file_to_figfont(
     path: &std::path::Path,
     point_size: f32,
@@ -580,6 +611,12 @@ pub fn font_file_to_figfont(
     let (figfont, _maxlength) = render_font_glyphs(&font, point_size, charset)?;
     Ok(figfont)
 }
+
+#[cfg(target_os = "wasi")]
+#[path = "browser_fonts.rs"]
+mod browser;
+#[cfg(target_os = "wasi")]
+pub use browser::*;
 
 #[cfg(test)]
 mod tests {

@@ -16,6 +16,7 @@ pub trait TextClipboard {
 
 /// The OS clipboard via `arboard`, opened lazily and kept open (on X11 the
 /// owner must stay alive for pastes to work).
+#[cfg(not(target_os = "wasi"))]
 #[derive(Default)]
 pub struct SystemClipboard {
     inner: Option<arboard::Clipboard>,
@@ -23,6 +24,7 @@ pub struct SystemClipboard {
     unavailable: bool,
 }
 
+#[cfg(not(target_os = "wasi"))]
 impl SystemClipboard {
     fn handle(&mut self) -> Option<&mut arboard::Clipboard> {
         if self.inner.is_none() && !self.unavailable {
@@ -35,6 +37,7 @@ impl SystemClipboard {
     }
 }
 
+#[cfg(not(target_os = "wasi"))]
 impl TextClipboard for SystemClipboard {
     fn get_text(&mut self) -> Option<String> {
         self.handle()?.get_text().ok()
@@ -74,11 +77,11 @@ impl TextClipboard for MemoryClipboard {
 /// The clipboard a new app uses: the system one, or memory under unit
 /// tests.
 pub fn default_clipboard() -> Box<dyn TextClipboard> {
-    #[cfg(test)]
+    #[cfg(any(test, target_os = "wasi"))]
     {
         Box::new(MemoryClipboard::default())
     }
-    #[cfg(not(test))]
+    #[cfg(not(any(test, target_os = "wasi")))]
     {
         Box::new(SystemClipboard::default())
     }
