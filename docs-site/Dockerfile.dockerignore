@@ -13,3 +13,13 @@ docs-site/.env*
 !assets/e2e-art/timelapse/astra/*.cast
 !assets/e2e-art/timelapse/astra/*.figmap
 !assets/e2e-art/timelapse/astra/*.apng
+docs-site/src/generated
+!figby-rs/
+!figby-rs/Cargo.*
+!figby-rs/assets/fonts/**
+!figby-rs/figseq/**
+!figby-rs/src/**
+!figby-rs/benches/**
+
+figby-rs/target
+figby-rs/tests

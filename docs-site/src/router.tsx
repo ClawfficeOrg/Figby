@@ -4,6 +4,7 @@ export function getRouter() {
   return createRouter({
     routeTree,
     scrollRestoration: true,
+    scrollToTopSelectors: [".workspace[data-dock] .layout"],
     defaultPreload: "intent",
   });
 }

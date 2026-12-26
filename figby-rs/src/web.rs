@@ -8,6 +8,7 @@ use ratzilla::{DomBackend, WebRenderer};
 use std::cell::RefCell;
 use std::io;
 use std::rc::Rc;
+use wasm_bindgen::prelude::*;
 
 use crate::font::{parse_tlf_font, FIGfont};
 use crate::render::render_string;
@@ -17,7 +18,8 @@ struct FontEntry {
     font: FIGfont,
 }
 
-struct WebApp {
+#[wasm_bindgen]
+pub struct WebApp {
     fonts: Vec<FontEntry>,
     selected: usize,
     sample_text: String,
@@ -28,12 +30,12 @@ struct WebApp {
 }
 
 impl WebApp {
-    fn new(fonts: Vec<FontEntry>) -> Self {
+    fn new(fonts: Vec<FontEntry>, text: &str) -> Self {
         Self {
             fonts,
             selected: 0,
-            sample_text: String::from("Hello, World!"),
-            cursor_pos: 13,
+            sample_text: text.to_owned(),
+            cursor_pos: text.chars().count(),
         }
     }
 
@@ -160,6 +162,76 @@ impl WebApp {
     }
 }
 
+/// Browser terminals deliver VT input instead of Ratzilla key events. Both
+/// frontends use the same font collection, editing state and FIGlet renderer.
+#[wasm_bindgen]
+impl WebApp {
+    #[wasm_bindgen(constructor)]
+    pub fn terminal() -> Result<WebApp, JsError> {
+        let fonts = load_embedded_fonts();
+        if fonts.is_empty() {
+            return Err(JsError::new("No embedded fonts available"));
+        }
+        Ok(Self::new(fonts, "Orbit"))
+    }
+
+    pub fn input(&mut self, data: &str) {
+        let key = match data {
+            "\x1b[A" | "\x1bOA" => KeyCode::Up,
+            "\x1b[B" | "\x1bOB" => KeyCode::Down,
+            "\x1b[C" | "\x1bOC" => KeyCode::Right,
+            "\x1b[D" | "\x1bOD" => KeyCode::Left,
+            "\x1b[H" | "\x1bOH" | "\x01" => KeyCode::Home,
+            "\x1b[F" | "\x1bOF" | "\x05" => KeyCode::End,
+            "\x1b[3~" | "\x04" => KeyCode::Delete,
+            "\x7f" | "\x08" => KeyCode::Backspace,
+            "\x15" => {
+                self.sample_text.clear();
+                self.cursor_pos = 0;
+                return;
+            }
+            _ if data.starts_with('\x1b') => return,
+            _ => {
+                // Bound paste cost and keep control sequences out of the display.
+                let remaining = 128usize.saturating_sub(self.char_len());
+                for c in data.chars().filter(|c| !c.is_control()).take(remaining) {
+                    self.handle_key(KeyCode::Char(c));
+                }
+                return;
+            }
+        };
+        self.handle_key(key);
+    }
+
+    pub fn fonts(&self) -> Vec<String> {
+        self.fonts.iter().map(|font| font.name.to_owned()).collect()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn selected(&self) -> usize {
+        self.selected
+    }
+
+    #[wasm_bindgen(setter)]
+    pub fn set_selected(&mut self, index: usize) {
+        if index < self.fonts.len() {
+            self.selected = index;
+        }
+    }
+
+    pub fn text(&self) -> String {
+        self.sample_text.clone()
+    }
+
+    pub fn cursor(&self) -> usize {
+        self.cursor_pos
+    }
+
+    pub fn banner(&self) -> String {
+        render_string(&self.fonts[self.selected].font, &self.sample_text).join("\n")
+    }
+}
+
 fn load_embedded_fonts() -> Vec<FontEntry> {
     let embedded: &[(&str, &[u8])] = &[
         ("standard", include_bytes!("../assets/fonts/standard.flf")),
@@ -186,7 +258,7 @@ pub fn run_web() -> io::Result<()> {
         ));
     }
 
-    let app = Rc::new(RefCell::new(WebApp::new(fonts)));
+    let app = Rc::new(RefCell::new(WebApp::new(fonts, "Hello, World!")));
     let backend = DomBackend::new()?;
     let mut terminal = Terminal::new(backend)?;
 
@@ -214,10 +286,7 @@ mod web_tests {
             font: parse_tlf_font(include_str!("../assets/fonts/standard.flf"))
                 .expect("standard.flf should parse"),
         }];
-        let mut app = WebApp::new(fonts);
-        app.sample_text = text.to_string();
-        app.cursor_pos = text.chars().count();
-        app
+        WebApp::new(fonts, text)
     }
 
     /// F-15 (GPT review): editing around multibyte characters must not

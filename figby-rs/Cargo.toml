@@ -1,6 +1,6 @@
 [package]
 name = "figby"
-version = "6.6.1"
+version = "6.7.0"
 edition = "2021"
 description = "FIGlet deluxe: drop in rust replacement but with more time-wasting toys"
 license = "BSD-3-Clause"
@@ -41,6 +41,7 @@ rataflow = { version = "=0.1.0", default-features = false, optional = true }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 ratatui = { version = "0.30.1", default-features = false }
 ratzilla = "0.3"
+wasm-bindgen = "0.2"
 getrandom = { version = "0.2", features = ["js"] }
 
 [dev-dependencies]

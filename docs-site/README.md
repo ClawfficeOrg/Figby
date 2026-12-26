@@ -1,9 +1,26 @@
 # Figby documentation
 
 A standalone [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/guide/static-prerendering)
-site for Figby 6.6.1. All 41 routes render to static HTML at build time. Search,
+site for Figby 6.7.0. All 41 routes render to static HTML at build time. Search,
 chapter selection, light and dark themes, and replay controls run in the browser.
 No application server, account, analytics service or external media host is needed.
+
+## Try Figby Web beside a guide
+
+Choose **Figby Web** in the header. On narrow screens use the terminal icon.
+The four pane buttons move the app to the left, right, top or bottom. Drag
+the divider or focus it and use the arrow keys. Double-click to reset the
+split. You can change guides or play a recording while editing. Closing the
+pane or reloading the page clears the session.
+
+Type in the terminal or use the text field on a touchscreen. Up and Down
+select the standard, banner and big fonts. Left and Right move the cursor.
+Use **Clear** to start over or **Copy banner** to copy the complete output,
+even when a narrow pane clips the preview.
+
+The browser runs Figby’s Rust banner editor and Ghostty locally. The
+terminal accepts editor input only. System font import, drawing tools and
+layer animation require the native Figby TUI.
 
 ## Run with Docker
 
@@ -46,15 +63,21 @@ not create DNS records or manage TLS.
 
 ## Local edits
 
-Use Node 24 or newer and npm. From this directory, run
+Docker includes the Rust build stage. For a local build use Node 24 or newer,
+npm and the repository Rust toolchain. From this directory, run
 
 ```sh
+rustup target add wasm32-unknown-unknown
+cargo install --locked --version 0.2.127 --root ../figby-rs/target/web-tools wasm-bindgen-cli
 npm ci
 npm run dev
 npm run build
 npm run check
 ```
 
+Both dev and build compile the Rust library and generate browser bindings in
+`src/generated/`. Rerun `npm run web` after Rust edits. Keep the CLI version
+in sync with `wasm-bindgen` in `figby-rs/Cargo.lock` and the Dockerfile.
 The production build starts a temporary loopback server for prerendering.
 If a Linux build resolves localhost to different addresses, set
 `NODE_OPTIONS=--dns-result-order=ipv4first` as in the Dockerfile.

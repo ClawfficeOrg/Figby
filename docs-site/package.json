@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/sync.mjs && vite dev",
-    "build": "node scripts/sync.mjs && vite build && tsc --noEmit",
+    "web": "sh scripts/build-web.sh",
+    "dev": "npm run web && node scripts/sync.mjs && vite dev",
+    "build": "npm run web && npm run build:site",
+    "build:site": "node scripts/sync.mjs && vite build && tsc --noEmit",
     "start": "vite preview --outDir dist/client",
     "check": "node scripts/check.mjs"
   },

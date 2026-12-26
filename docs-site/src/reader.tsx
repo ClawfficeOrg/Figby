@@ -56,6 +56,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { pages, groups, find, pathFor, type Page } from "./content";
+import { SplitButton } from "./workspace";
 import { Player } from "./player";
 import clips from "./clips.json";
 const repo = "https://github.com/ClawfficeOrg/Figby";
@@ -316,6 +317,7 @@ function Group({
                 onClick={(e) => {
                   e.preventDefault();
                   close();
+                  document.querySelector(".layout")?.scrollTo(0, 0);
                   window.scrollTo(0, 0);
                 }}
               >
@@ -369,7 +371,7 @@ function Header({
           className="version"
           title="Changelog"
         >
-          v6.6.1
+          v6.7.0
         </a>
         <nav>
           {[
@@ -403,6 +405,7 @@ function Header({
           <span>Search docs...</span>
           <kbd>⌘ K</kbd>
         </button>
+        <SplitButton />
         <a href={repo} aria-label="GitHub repository" className="git">
           <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
             <path d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.79-.25.79-.56v-2.15c-3.24.7-3.92-1.37-3.92-1.37-.53-1.35-1.3-1.71-1.3-1.71-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.03 1.8 2.72 1.28 3.39.98.1-.76.4-1.28.74-1.58-2.58-.29-5.3-1.29-5.3-5.74 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.47.11-3.08 0 0 .98-.32 3.2 1.2a11 11 0 0 1 5.82 0c2.22-1.52 3.2-1.2 3.2-1.2.63 1.61.23 2.79.11 3.08.75.82 1.2 1.86 1.2 3.13 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z" />
@@ -503,6 +506,7 @@ export function Reader({ slug }: { slug: string }) {
   }, [slug]);
   useEffect(() => {
     const navigate = (e: KeyboardEvent) => {
+      if (e.target instanceof Element && e.target.closest("#figby-web")) return;
       if (e.key === "Escape") setMenu(false);
       if (
         ((e.metaKey || e.ctrlKey) && e.key === "k") ||
@@ -541,7 +545,7 @@ export function Reader({ slug }: { slug: string }) {
         search={() => setSearch(true)}
       />
       {search && <SearchBox close={() => setSearch(false)} />}
-      <div className="layout">
+      <div className="layout" data-scroll-restoration-id="reader">
         {menu && (
           <button
             className="scrim"

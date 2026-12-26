@@ -494,6 +494,11 @@ IDs B0/B1/.../A1/S1 below map 1:1 to that doc). Severity: 🔴 blocker, 🟠 arc
   - **Success:** Playback content changes per frame; export output correct.
   - **Difficulty:** Low
 
+## Documentation
+
+- [x] Add a resizable Figby Web pane to the manual with live Ghostty input,
+  four docking positions and continuous editing across guide changes.
+
 ## Deferred to post-v6 (tracked, not blocking)
 
 Color-depth fallback (C1), reduced-motion `--no-anim` (C2), panic-hook terminal

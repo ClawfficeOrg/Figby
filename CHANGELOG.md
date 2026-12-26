@@ -1,5 +1,14 @@
 # Changelog
 
+## [6.7.0] - 2026-12-25
+
+### Added
+- Open Figby Web alongside any guide. Dock it on the left, right, top or bottom and resize the panes with the mouse, touch or arrow keys.
+- Edit banners in a live Ghostty terminal with the standard, banner and big fonts. Copy the full output and keep editing while playing walkthroughs or navigating the manual.
+
+### Changed
+- The documentation build compiles Figby’s Rust banner editor to WebAssembly. The browser loads the editor on demand and processes text locally.
+
 ## [6.6.1] - 2026-12-25
 
 ### Added

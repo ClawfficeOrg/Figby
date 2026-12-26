@@ -1,6 +1,34 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { pages, pathFor } from "../src/content.ts";
+import { initSync, WebApp } from "../src/generated/figby.js";
+
+// Exercise the compiled Rust editor shipped to readers, including VT input.
+const assets = readdirSync("dist/client/assets");
+const binary = assets.find((name) => /^figby_bg-.*\.wasm$/.test(name));
+assert(binary && assets.some((name) => /^ghostty-vt-.*\.wasm$/.test(name)));
+initSync({ module: readFileSync("dist/client/assets/" + binary) });
+const editor = new WebApp();
+assert.deepEqual(editor.fonts(), ["standard", "banner", "big"]);
+editor.input("\x15");
+editor.input("A🦀B");
+editor.input("\x1b[D");
+editor.input("\x7f");
+assert.equal(editor.text(), "AB");
+assert.equal(editor.cursor(), 1);
+const first = editor.banner();
+assert.ok(first.trim());
+editor.input("\x1b[B");
+assert.equal(editor.selected, 1);
+assert.notEqual(editor.banner(), first);
+editor.input("\x1b[3~");
+assert.equal(editor.text(), "A");
+editor.input("\x1b[2J");
+assert.equal(editor.text(), "A");
+editor.input("x".repeat(200));
+assert.equal(editor.text().length, 128);
+editor.free();
+
 const read = (path) => readFileSync("dist/client/" + path, "utf8");
 const clips = JSON.parse(readFileSync("src/clips.json", "utf8"));
 const routes = new Set(pages.map((p) => pathFor(p.slug)));
@@ -14,6 +42,7 @@ for (const page of pages) {
   const html = read(pathFor(page.slug) + "/index.html");
   assert(
     html.includes("<h1>") &&
+      html.includes("Open Figby Web in split view") &&
       html.includes("figby.clawffice.org" + pathFor(page.slug) + '"'),
     page.slug,
   );

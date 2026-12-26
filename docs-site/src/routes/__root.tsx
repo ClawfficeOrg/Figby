@@ -1,6 +1,7 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import "../style.css";
+import { Workspace } from "../workspace";
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -10,6 +11,7 @@ export const Route = createRootRoute({
     links: [{ rel: "icon", href: "/mark.svg" }],
   }),
   shellComponent: Shell,
+  component: Workspace,
   notFoundComponent: () => (
     <main>
       <h1>Page not found</h1>

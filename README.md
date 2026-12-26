@@ -421,7 +421,7 @@ Active development — a safe, idiomatic Rust FIGlet port that has grown into
 a full ASCII-art TUI editor.
 
 Run `figby -v` to check the installed release. The Cargo package version
-(currently `6.6.1`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
+(currently `6.7.0`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
 milestone markers for the animation-editor line, not package versions — the
 package continued on the `6.0.x` hardening line after `7.0.0-rc.1`.
 

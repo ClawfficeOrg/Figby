@@ -1,5 +1,12 @@
 # Figby development notes
 
+## Figby Web in the manual
+
+The root route owns the split workspace so navigation between the landing
+page and article routes keeps the same Ghostty instance. The docs build uses
+the WASM library in `figby-rs/src/web.rs`. Only the banner editor runs in
+the browser. The walkthrough players remain read-only.
+
 ## Astra welcome screens
 
 The welcome menu uses the existing welcome actions for keyboard and mouse input.

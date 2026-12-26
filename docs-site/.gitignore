@@ -8,3 +8,4 @@ public/media/
 .DS_Store
 
 public/sitemap.xml
+src/generated/

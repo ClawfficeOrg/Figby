@@ -1,5 +1,12 @@
 # Figby implementation notes
 
+## Docking a live Ghostty terminal
+
+Observe the host and use `FitAddon.proposeDimensions()` when a pane changes
+size. The add-on’s resize debounce can skip the last layout change when
+docking twice quickly. Test a narrow side pane followed by a bottom pane
+and check the canvas dimensions as well as the container.
+
 ## Recording interactive artwork
 
 - Launch with `keep_welcome` and an isolated `XDG_CONFIG_HOME` to exercise
