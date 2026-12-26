@@ -19,7 +19,7 @@ os.environ.pop("NO_COLOR", None)
 def launch(app, record=None):
     args = {
         "cols": 120 if build else 144,
-        "rows": {"build": 44, "effects": 50, "tour": 40}[mode],
+        "rows": {"build": 44, "effects": 50, "studio": 50, "tour": 40}[mode],
         "keep_welcome": True,
     }
     if record:
@@ -364,6 +364,90 @@ def effects():
         raise RuntimeError("Sweep prompt still open")
 
 
+def studio():
+    """Apply a changed F9 graph to the text layer and save a new Figmap."""
+    output = project.with_name("harbour-motion.figmap")
+    if output.exists():
+        raise FileExistsError(output)
+
+    def click(x, y):
+        raw(mouse(x, y, 35) + mouse(x, y) + mouse(x, y, 0, "m"), 0.25)
+
+    mark("Open the layered harbour")
+    key("f")
+    time.sleep(0.3)
+    raw(str(project.relative_to(Path.cwd())), 0.45)
+    key("Enter")
+    check("64x30")
+    check("LAYER PREVIEW")
+    time.sleep(1.6)
+    mark("Coalesce the FIGBY layer")
+    click(14, 3)
+    check("LAYER FX")
+    time.sleep(0.65)
+    click(135, 10)
+    check("LAYER FX   coalesce")
+    time.sleep(0.65)
+    click(121, 14)
+    click(121, 14)
+    check("Speed 0.5x")
+    click(135, 14)
+    check("Loop on")
+    time.sleep(2.4)
+    click(127, 15)
+    mark("Edit Sweep in the F9 graph")
+    click(26, 3)
+    check("FX Graph")
+    time.sleep(0.55)
+    for _ in range(4):
+        key("Down")
+        time.sleep(0.16)
+    check("sweep_in")
+    time.sleep(0.65)
+    key("e")
+    key("p")
+    check("colour")
+    time.sleep(0.6)
+    for _ in range(4):
+        key("Down")
+    key("Left")
+    check("Magenta")
+    key("Down")
+    raw("850", 0.45)
+    key("Enter")
+    check("850ms")
+    time.sleep(1.15)
+    for _ in range(3):
+        key("Escape")
+        time.sleep(0.25)
+    check("Use current F9 graph")
+    mark("Apply the edited graph")
+    click(125, 13)
+    check("LAYER FX   F9 graph")
+    check("Playing on this layer")
+    time.sleep(3.6)
+    click(127, 15)
+    click(4, 3)
+    check("LAYER PREVIEW")
+    time.sleep(0.9)
+    mark("Save the motion project")
+    raw("\x1bf", 0.3)
+    check("Save as Figmap")
+    raw("\x1b[B" * 4 + "\r", 0.5)
+    check("Save to:")
+    raw("\x7f" * 32 + output.name, 0.6)
+    check(output.name)
+    key("Enter")
+    time.sleep(0.8)
+    if not output.is_file():
+        raise RuntimeError("Missing saved project")
+    saved = json.loads(output.read_text())
+    motion = saved["layers"][saved["active_layer"]]["motion"]
+    if "Magenta" not in json.dumps(motion) or not motion["looping"]:
+        raise RuntimeError("Expected the edited looping graph")
+    time.sleep(0.8)
+
+
 def tour():
     check("Afterglow")
     time.sleep(0.6)
@@ -393,8 +477,8 @@ folder.mkdir(parents=True, exist_ok=True)
 project = folder / "harbour.figmap"
 art = folder / "welcome.figseq"
 for mode in sys.argv[1:] or ("build", "effects", "tour"):
-    if mode not in ("build", "effects", "tour"):
-        raise SystemExit("Use build, effects or tour")
+    if mode not in ("build", "effects", "tour", "studio"):
+        raise SystemExit("Use build, effects, tour or studio")
     build = mode == "build"
     if build and (project.exists() or art.exists()):
         raise SystemExit(
@@ -422,6 +506,8 @@ for mode in sys.argv[1:] or ("build", "effects", "tour"):
         mark("Afterglow")
         if build:
             draw()
+        elif mode == "studio":
+            studio()
         elif mode == "effects":
             effects()
         else:

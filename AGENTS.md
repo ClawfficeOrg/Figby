@@ -139,6 +139,7 @@ figby-rs/                 # Rust workspace: the figby crate (lib + binary) and f
         ├── overlays.rs   # Floating dialogs, quit prompt, keybindings, undo panel
         ├── canvas.rs     # ASCII canvas buffer
         ├── layers.rs     # Layer stack, compositing, layer panel
+        ├── layer_fx.rs, workspace.rs # Layer motion settings, preview, inspector and document shortcuts
         ├── brush.rs      # Brush state and shapes
         ├── palette.rs, palette_editor.rs
         ├── toolbox.rs    # Tool list widget

@@ -211,9 +211,21 @@ impl Widget for &Toolbox {
         let selected_idx = tools.iter().position(|t| *t == self.selected).unwrap_or(0);
 
         let list = List::new(items)
-            .block(Block::default().title(" Tools ").borders(self.borders))
+            .style(
+                Style::default()
+                    .bg(self.theme.toolbox.bg)
+                    .fg(self.theme.toolbox.fg),
+            )
+            .block(
+                Block::default()
+                    .title(" Tools ")
+                    .borders(self.borders)
+                    .border_style(Style::default().fg(self.theme.menu.dim))
+                    .title_style(Style::default().fg(self.theme.general.primary)),
+            )
             .highlight_style(
                 Style::default()
+                    .bg(self.theme.layers.active_bg)
                     .fg(self.theme.toolbox.selected)
                     .add_modifier(Modifier::BOLD),
             );

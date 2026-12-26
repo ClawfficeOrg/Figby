@@ -26,6 +26,7 @@ pub mod fx;
 pub mod fx_script;
 pub mod image_editor;
 pub mod keymap;
+pub mod layer_fx;
 pub mod layers;
 pub mod layout;
 pub mod light_panel;
@@ -53,6 +54,7 @@ pub mod welcome;
 mod app_state;
 mod dispatch;
 mod event_loop;
+mod workspace;
 
 pub use app_state::*;
 pub use brush::BrushState;
@@ -241,7 +243,9 @@ impl TuiApp {
         // exactly, even with variable-width titles.
         {
             let area = fl.tabs;
-            let secondary = Style::default().fg(self.ctx.theme.general.secondary);
+            let secondary = Style::default()
+                .fg(self.ctx.theme.general.secondary)
+                .bg(self.ctx.theme.menu.bg);
             let mut spans: Vec<Span> = Vec::new();
             let mut rects: Vec<Rect> = Vec::with_capacity(self.document_count());
             let mut x = area.x;
@@ -273,6 +277,7 @@ impl TuiApp {
                 let style = if i == self.active_doc {
                     Style::default()
                         .fg(self.ctx.theme.general.primary)
+                        .bg(self.ctx.theme.layers.active_bg)
                         .add_modifier(Modifier::BOLD)
                 } else {
                     secondary
@@ -287,7 +292,8 @@ impl TuiApp {
                 x = x.saturating_add(w);
             }
             self.ui.tab_rects = rects;
-            frame.render_widget(Paragraph::new(Line::from(spans)), area);
+            frame.render_widget(Paragraph::new(Line::from(spans)).style(secondary), area);
+            self.render_workspace(frame, area);
         }
 
         // Toolbox + brush/text options (left panel)
@@ -327,7 +333,7 @@ impl TuiApp {
                 };
                 (!name.is_empty()).then_some(name)
             });
-            self.props_panel.clear_rects();
+            self.props_panel.rects.clear();
             self.side_panel.render(
                 frame,
                 rp,
@@ -352,6 +358,7 @@ impl TuiApp {
                 &self.editor.line_state,
                 Some(&self.frame.effects),
             );
+            self.render_motion_controls(frame, rp);
         }
 
         // Timeline panel at bottom of canvas
@@ -523,7 +530,11 @@ impl TuiApp {
         } else {
             fl.canvas_borders()
         };
-        let block = Block::default().title(mode_title).borders(canvas_borders);
+        let block = Block::default()
+            .title(mode_title)
+            .borders(canvas_borders)
+            .border_style(Style::default().fg(self.ctx.theme.menu.dim))
+            .title_style(Style::default().fg(self.ctx.theme.general.secondary));
         let inner = block.inner(canvas_area);
 
         let is_font_ui_mode = self.ui.mode == AppMode::FontEditor
@@ -701,11 +712,16 @@ impl TuiApp {
             }
 
             let composited = self.editor.canvas.buffer.clone();
+            if self.ui.mode == AppMode::ImageEditor {
+                if let Some(preview) = self.preview_layer() {
+                    self.editor.canvas.buffer = preview;
+                }
+            }
 
             if let Some(ref scene) = self.lighting.scene {
                 let swatch_data = self.palette_editor.lighting_swatches();
                 let shaded = components::canvas::shade_composited(
-                    &composited,
+                    &self.editor.canvas.buffer,
                     &self.editor.layer_stack,
                     scene,
                     &self.lighting.lut,

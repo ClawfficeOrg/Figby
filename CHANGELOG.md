@@ -1,5 +1,20 @@
 # Changelog
 
+## [6.5.0] - 2026-12-25
+
+### Added
+- Attach one of six TachyonFX presets or a snapshot of the current F9 graph to an image layer from **Layer FX**.
+- Preview the selected layer at half, normal or double speed. Figmap projects remember the effect, speed and loop setting. Reopened projects wait for **Play**.
+- The layer panel shows a thumbnail of the selected layer when space permits. The document strip provides shortcuts to layers, properties, the graph editor, the effect prompt and the script editor.
+- The [Astra studio example](assets/e2e-art/timelapse/astra/README.md) includes a recorded walkthrough and an editable project with a looping sweep.
+
+### Changed
+- Astra is the editor palette when no theme is configured. Set `theme = "default"` under `[tui]` to use the previous palette.
+- The drawer uses text labels that work without icon fonts. Compact layer controls keep their labels visible.
+
+### Fixed
+- Inspector buttons keep keyboard focus during redraws. Pressing Enter on a focused button activates it without painting on the canvas.
+
 ## [6.4.0] - 2026-12-25
 
 ### Added

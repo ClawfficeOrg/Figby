@@ -504,7 +504,13 @@ pub fn load_custom(path: &str) -> Theme {
 
 pub fn load_theme(theme_opt: &Option<String>) -> Theme {
     match theme_opt.as_deref() {
-        None | Some("default") => load_default(),
+        None | Some("astra") => {
+            let yaml: ThemeYaml =
+                serde_yaml_ng::from_str(include_str!("../../assets/themes/astra.yaml"))
+                    .unwrap_or_default();
+            Theme::from(yaml)
+        }
+        Some("default") => load_default(),
         Some(path) => load_custom(path),
     }
 }

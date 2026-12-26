@@ -33,7 +33,11 @@ impl TuiApp {
         );
 
         // Docked panels around the canvas.
-        if self.mouse_side_panel_tabs(mouse, &fl)
+        if (mouse.kind == MouseEventKind::Down(MouseButton::Left)
+            && !self.ui.zen_mode
+            && self.ui.mode != AppMode::Lighting
+            && self.workspace_click(fl.tabs, mouse.column, mouse.row))
+            || self.mouse_side_panel_tabs(mouse, &fl)
             || self.mouse_layer_panel(mouse, &fl)
             || self.mouse_props_panel(mouse)
             || self.mouse_effects_panel(mouse, &fl)
@@ -302,6 +306,7 @@ impl TuiApp {
         let Some(tab) = self.side_panel.tab_at_pos(mouse.column, mouse.row, rp) else {
             return false;
         };
+        self.props_panel.clear_rects();
         self.side_panel.set_active_tab(tab);
         // Activate text editing when opening Text tab
         if tab == TabId::Text && self.editor.toolbox.selected == Tool::Text {

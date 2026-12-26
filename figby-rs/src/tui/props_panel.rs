@@ -3,6 +3,7 @@ use ratatui::layout::Rect;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PropAction {
+    Motion(super::layer_fx::Action),
     SizeUp,
     SizeDown,
     DensityUp,

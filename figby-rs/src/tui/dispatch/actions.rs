@@ -140,6 +140,7 @@ impl TuiApp {
 
     pub(super) fn dispatch_props_action(&mut self, action: PropAction) {
         match action {
+            PropAction::Motion(action) => self.motion_action(action),
             PropAction::SizeUp => self.editor.brush.size_up(),
             PropAction::SizeDown => self.editor.brush.size_down(),
             PropAction::DensityUp => self.editor.brush.density_up(),

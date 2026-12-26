@@ -3,6 +3,10 @@
 How to control the Figby TUI from a script or an MCP client and record it as `.cast` + `.gif`.
 Worked example: `assets/e2e-art/timelapse/driver/ch4_opus_lighting_v6.py`.
 
+For a worked example of layer animation, see the [Astra recording project](../assets/e2e-art/timelapse/astra/README.md).
+Its `studio` take uses the real image editor, the F9 graph editor and the
+Layer FX inspector. It saves a new Figmap with a looping sweep on the lettering.
+
 ## 1. Architecture
 
 ```
@@ -85,6 +89,21 @@ Helper modules in `assets/e2e-art/timelapse/driver/`:
 - **Side panel on Layers swallows `+ - D` and Shift+arrows** — switch to the Props tab before lighting work.
 - **Palette hex mode (`h`)** can deadlock input; avoid.
 - Sleep 0.05–0.3 s between actions; cheap UI waits hide race bugs, so prefer `wait("text")` after dialogs.
+
+### Recording a layer effect
+
+1. Launch at 144×50 with `keep_welcome: true`. Press `f` and open the source
+   Figmap. Wait for the layer list and confirm the target layer name.
+2. Open **Layer FX** from the strip under the document tabs. Choose a preset
+   or open **F9 Graph** to edit one. After editing, dismiss the graph with
+   Esc and choose **Use current F9 graph**. Wait for **Playing on this layer**.
+3. Record at least a full cycle. The example's 850 ms sweep lasts 1.7 seconds
+   at half speed. Check that the other layers remain still.
+4. Use **Stop**, then **File → Save as Figmap** with a new filename. Reopen
+   the saved project and use **Layer FX → Play** to check persistence.
+
+Use the terminal recording for the moving result. Baking a Figmap renders
+the stored frames and omits the live Layer FX preview.
 
 ## 5. Lighting-mode cheatsheet (used by the title recordings)
 

@@ -10,3 +10,11 @@
 - A saved Figmap stores the drawing. The live F7 and particle previews in the
   Astra effects recording have to be replayed in the editor. Baking this
   single-frame project produces a still card.
+
+## Inspector controls
+
+Rebuild the inspector's hit rectangles each frame without resetting keyboard
+focus. Enter on a focused button must run before keyboard paint. Apply the
+effect to occupied cells before blending to preserve holes, masks and layers
+above the target. Applying a shader to the final bounding rectangle would
+also change the background.

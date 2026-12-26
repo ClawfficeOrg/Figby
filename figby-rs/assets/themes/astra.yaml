@@ -1,0 +1,64 @@
+# Astra — midnight harbour
+# Each value is a 6-digit RGB hex color with # prefix.
+# Omitted fields fall back to built-in defaults.
+
+toolbox:
+  bg: "#101a33"
+  fg: "#e1eaff"
+  selected: "#70e6d2"
+
+canvas:
+  grid: "#354963"
+  cursor: "#70e6d2"
+  selection: "#203e55"
+  edge: "#354963"
+  text_block: "#ffbf72"
+  border: "#537189"
+
+palette:
+  border: "#354963"
+  active_target: "#70e6d2"
+  swatch_indicator: "#e1eaff"
+  cell_bg: "#14213c"
+
+statusbar:
+  mode_font: "#70e6d2"
+  mode_image: "#ffbf72"
+  mode_ascii: "#ffbf72"
+  separator: "#486179"
+  label: "#a1b5d2"
+  git_branch: "#486179"
+  font_name: "#a1b5d2"
+  fps: "#a1b5d2"
+  glyph_count: "#a1b5d2"
+  unsaved: "#ffbf72"
+  saved: "#70e6d2"
+
+menu:
+  bg: "#101a33"
+  fg: "#e1eaff"
+  highlight: "#70e6d2"
+  dim: "#486179"
+  dropdown_bg: "#14213c"
+
+dialog:
+  border_success: "#70e6d2"
+  border_path: "#70e6d2"
+  label: "#e1eaff"
+  meta: "#a1b5d2"
+  error: "#ff798b"
+  highlight: "#ffbf72"
+  selected_bg: "#203e55"
+
+general:
+  primary: "#70e6d2"
+  secondary: "#9aafcc"
+  success: "#70e6d2"
+  error: "#ff798b"
+  warning: "#ffbf72"
+
+layers:
+  bg: "#101a33"
+  fg: "#e1eaff"
+  active_bg: "#23445a"
+  border: "#354963"

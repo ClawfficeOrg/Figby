@@ -109,6 +109,8 @@ impl Document {
             revision: 0,
             selection: None,
             clipboard: None,
+            motion_preview: None,
+            motion_error: None,
             layer_stack: layers::LayerStack::new(w, h),
             layer_panel,
             fill_threshold: 0,

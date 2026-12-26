@@ -181,7 +181,7 @@ impl SidePanel {
     }
 
     /// Header tab hit boxes. Uses the same geometry as `render` (the inner
-    /// area, tab width `inner.width - 2` split evenly) so a click lands on
+    /// area, tab width `inner.width` split evenly) so a click lands on
     /// the tab that is drawn under it.
     pub fn tab_rects(&self, area: Rect) -> Vec<Rect> {
         let tab_count = self.tabs().len() as u16;
@@ -189,7 +189,7 @@ impl SidePanel {
         if tab_count == 0 || inner.width < 4 || inner.height < 3 {
             return Vec::new();
         }
-        let tab_w = inner.width.saturating_sub(2) / tab_count;
+        let tab_w = inner.width / tab_count;
         let right = inner.x + inner.width;
         (0..tab_count)
             .map(|i| {
@@ -266,11 +266,16 @@ impl SidePanel {
         line_state: &LineState,
         effects: Option<&FxRuntime>,
     ) {
-        let block = Block::default().borders(Borders::ALL).style(
-            Style::default()
-                .bg(self.theme.menu.dropdown_bg)
-                .fg(self.theme.menu.fg),
-        );
+        let block = Block::default()
+            .borders(Borders::ALL)
+            .title(format!(" {} ", self.active_tab.display_name()))
+            .title_style(Style::default().fg(self.theme.general.primary))
+            .border_style(Style::default().fg(self.theme.menu.dim))
+            .style(
+                Style::default()
+                    .bg(self.theme.menu.dropdown_bg)
+                    .fg(self.theme.menu.fg),
+            );
         let inner = block.inner(area);
         frame.render_widget(block, area);
 
@@ -278,64 +283,40 @@ impl SidePanel {
             return;
         }
 
-        // Tab header row
-        let tabs = self.tabs();
-        let tab_count = tabs.len() as u16;
-        let total_tab_w = inner.width.saturating_sub(2);
-        let tab_w = total_tab_w / tab_count;
-
-        let mut tab_x = inner.x;
-        for tab in tabs {
-            let icon = self
-                .icons
-                .get(tab.icon_key())
-                .map(|s| s.as_str())
-                .unwrap_or("");
-            let label = if tab_w >= 6 {
-                format!("{} {}", icon, tab.display_name())
-            } else if tab_w >= 2 {
-                icon.to_string()
-            } else {
-                String::new()
+        // The standard drawer allows only four columns per tab. Always
+        // show a text label, including in terminals without icon fonts.
+        for (tab, r) in self.tabs().iter().zip(self.tab_rects(area)) {
+            let name = match tab {
+                TabId::Layers => "Lay",
+                TabId::Props => "Prop",
+                TabId::Libraries => "Lib",
+                TabId::Text => "Text",
+                TabId::Effects => "FX",
             };
-            let is_active = *tab == self.active_tab;
-            let style = if is_active {
+            let label = if tab.display_name().len() < r.width as usize {
+                tab.display_name()
+            } else {
+                name
+            };
+            let active = *tab == self.active_tab;
+            let style = if active {
                 Style::default()
                     .fg(self.theme.general.primary)
+                    .bg(self.theme.layers.active_bg)
                     .add_modifier(Modifier::BOLD)
             } else {
                 Style::default().fg(self.theme.general.secondary)
             };
-            let tab_rect = Rect {
-                x: tab_x,
-                y: inner.y,
-                width: tab_w.min(inner.x + inner.width - tab_x),
-                height: 1,
-            };
-            if tab_rect.width >= label.len() as u16 {
-                frame.render_widget(Paragraph::new(label).style(style), tab_rect);
-            }
-            tab_x += tab_w;
-        }
-
-        // Separator line below tabs
-        let sep_style = Style::default().fg(self.theme.general.secondary);
-        let sep_rect = Rect {
-            x: inner.x,
-            y: inner.y + 1,
-            width: inner.width,
-            height: 1,
-        };
-        if inner.width > 0 && inner.y + 1 < area.y + area.height {
-            let hint = " ←/→ tabs ";
-            let sep_label = if inner.width as usize >= hint.len() + 4 {
-                format!("{:─^width$}", hint, width = inner.width as usize)
-            } else {
-                "─".repeat(inner.width as usize)
-            };
+            frame.render_widget(Paragraph::new(label).centered().style(style), r);
             frame.render_widget(
-                Paragraph::new(sep_label).style(sep_style.add_modifier(Modifier::DIM)),
-                sep_rect,
+                Paragraph::new("─".repeat(r.width as usize)).style(Style::default().fg(
+                    if active {
+                        self.theme.general.primary
+                    } else {
+                        self.theme.menu.dim
+                    },
+                )),
+                Rect::new(r.x, r.y + 1, r.width, 1),
             );
         }
 
@@ -352,6 +333,11 @@ impl SidePanel {
                 }
             }
             TabId::Props => {
+                let mut content_area = content_area;
+                if !self.font_mode && super::layer_fx::fits(content_area) {
+                    content_area.y += super::layer_fx::HEIGHT;
+                    content_area.height -= super::layer_fx::HEIGHT;
+                }
                 Self::render_tool_props(
                     frame,
                     content_area,
@@ -1666,7 +1652,7 @@ mod tests {
         let area = Rect::new(0, 0, 40, 20);
         let inner = Block::default().borders(Borders::ALL).inner(area);
         let tabs = panel.tabs();
-        let tab_w = inner.width.saturating_sub(2) / tabs.len() as u16;
+        let tab_w = inner.width / tabs.len() as u16;
         for (i, tab) in tabs.iter().enumerate() {
             let x0 = inner.x + i as u16 * tab_w;
             let last_col = x0 + tab_w - 1;

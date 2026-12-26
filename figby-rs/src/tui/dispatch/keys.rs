@@ -44,6 +44,7 @@ impl TuiApp {
             Self::key_layer_panel,
             Self::key_editor_modes,
             Self::key_text_tool,
+            Self::key_focused_props,
             Self::key_editor_state,
             Self::key_side_panel_tabs,
             Self::key_animation,
@@ -641,6 +642,7 @@ impl TuiApp {
         let code = key.code;
         let modifiers = key.modifiers;
         if self.side_panel.open && modifiers == KeyModifiers::ALT {
+            self.props_panel.clear_rects();
             match code {
                 KeyCode::Left => {
                     self.side_panel.cycle_tab(false);
@@ -791,6 +793,14 @@ impl TuiApp {
             }
             self.frame.dirty = true;
             return ControlFlow::Break(None);
+        }
+        ControlFlow::Continue(())
+    }
+
+    // Enter normally paints. A visibly focused inspector button owns it first.
+    fn key_focused_props(&mut self, key: KeyEvent) -> KeyRoute {
+        if self.props_panel.focused_rect.is_some() && key.code == KeyCode::Enter {
+            return self.key_props_panel(key);
         }
         ControlFlow::Continue(())
     }

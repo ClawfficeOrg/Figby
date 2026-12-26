@@ -300,10 +300,13 @@ checklist) — don't batch multiple tasks into one unverified pass.
 
 ---
 
-## Phase 8.7 — Welcome screens
+## Phase 8.7 — Astra welcome screens and layer effects
 
 - [x] `8.7.1` Add Astra, switchable scenes, Classic fallback and a custom
   Figseq slot. Record a layered artwork build and a welcome screen tour.
+
+- [x] `8.7.2` Refresh editor controls, add a layer thumbnail and let Props
+  attach TachyonFX presets or a snapshot of the F9 graph to an image layer.
 
 ## Verification
 
@@ -326,3 +329,6 @@ checklist) — don't batch multiple tasks into one unverified pass.
 - 8.6.x: round-trip save→load a `.figmap` file for both a static image and
   an animation, confirm layers/groups/links/timeline frames are
   byte-identical after reload.
+- 8.7.x: switch between Auto, Classic and a custom Figseq. Attach an edited
+  F9 graph to the FIGBY layer in the harbour example. Reopen the saved
+  Figmap and verify playback, speed, looping and the unchanged background.

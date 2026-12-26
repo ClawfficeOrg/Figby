@@ -32,6 +32,9 @@ Original C source lives in `c-figlet/` for reference; the Rust port lives in
   bounce), onion skinning, animated GIF import with real per-frame timing,
   a clickable play/pause/stop/loop transport bar, and GIF/APNG/ANSI
   export.
+- [Layer FX](#layer-effects-in-the-image-editor) previews a TachyonFX preset
+  or an edited F9 graph on the selected image layer. Save the effect with
+  the Figmap and replay it from the inspector.
 - `--play <file.gif>`: play an animated GIF fullscreen in the terminal, then
   exit — no TUI required. Scales to fit the terminal by default (or to
   `--play-width <N>` columns), so GIFs larger than the terminal — or larger
@@ -44,9 +47,8 @@ Original C source lives in `c-figlet/` for reference; the Rust port lives in
   one flat rasterized screen per frame with its own hold time — and play it
   back with `--play`. A `.figmap` is a project (layers, keyframes, lights,
   editable text blocks); a `.figseq` is what is left once you stop editing.
-  Because baking resolves every frame to final pixels, it plays back what you
-  actually saw, including a static light scene that `--play` on a figmap
-  ignores unless the document has light *keyframes*. Roughly 10x smaller than
+  Baking includes static lighting that `--play` on a Figmap ignores unless
+  the document has light *keyframes*. Live Layer FX previews are excluded. Roughly 10x smaller than
   the figmap it came from (a 76×26 frame: ~270 KB → ~18 KB), and a one-frame
   sequence prints through a pipe like any other figlet render. `--loop` and
   `--hold-last <SECONDS>` set the sequence's repeat and end-of-playback hold —
@@ -102,8 +104,8 @@ Default font directory is `/usr/share/figlet`. Use `-d <path>` or
 Run `figby` with no arguments in a terminal (or `figby --tui`) to open the
 editor.
 
-**Icons need a [Nerd Font](https://www.nerdfonts.com/).** Without one, the
-toolbox, tabs and layer panel show empty boxes. To use plain ASCII instead,
+**Icons need a [Nerd Font](https://www.nerdfonts.com/).** Drawer tabs have
+text labels. To use plain ASCII for the toolbox and layer icons,
 set `FIGBY_ICONS=ascii`, or put `icons = "ascii"` under `[tui]` in the
 config file. The environment variable wins over the config file.
 
@@ -124,6 +126,35 @@ To display your own art, bake a Figmap and place the result beside
 appears. The card supports up to 64×30 cells, 300 frames and 8 MiB. Animation
 loops automatically. See the [editable harbour and recordings](assets/e2e-art/timelapse/astra/).
 
+### Layer effects in the image editor
+
+[Watch the 25-second walkthrough](assets/e2e-art/timelapse/astra/studio.mp4)
+or [replay the terminal recording](assets/e2e-art/timelapse/astra/studio.cast).
+
+Select a visible, unlocked layer with artwork in **Layers**. When there is
+room, the checkerboard thumbnail shows that layer in isolation. Open
+**Layer FX** in the strip under the document tabs. The same controls are in **Props**. Use **Tab**, **Shift+Tab**
+and **Enter** or click a button. If the inspector is too short, close the
+timeline or increase the terminal height.
+
+- Choose **Sweep**, **Coalesce**, **Fade-in**, **Dissolve**, **Glitch** or
+  **Pulse** to attach the effect and start a preview. **Speed** cycles through
+  1×, 2× and 0.5×. **Loop** toggles repetition. **Stop** restores the view
+  while keeping the effect. **Clear** removes it.
+- To use a custom animation, open **F9 Graph**. Select a preset with **↑ ↓**
+  or load a saved graph with **Shift+L**. Press `e` to edit and `p` for
+  node properties. Press **Esc** until you return to the editor, then choose
+  **Use current F9 graph**. This attaches a snapshot. Repeat after changing
+  the graph.
+- **Save as Figmap** preserves the effect and settings. When you reopen it,
+  select the layer and press **Play**. The [harbour example](assets/e2e-art/timelapse/astra/harbour-motion.figmap)
+  has an edited sweep attached to the FIGBY layer.
+
+Preview animates one selected layer at a time. Graph regions map to that
+layer's occupied bounds, up to 65,535 cells and 128 graph nodes. Masking,
+blending, lighting and live particles still apply. The underlying cells,
+timeline frames and baked exports stay unchanged.
+
 ### Config file
 
 `$XDG_CONFIG_HOME/figby/config.toml` (default `~/.config/figby/config.toml`).
@@ -136,7 +167,7 @@ output_width = 100      # default -w
 
 [tui]
 icons = "ascii"         # "nerd" (default) or "ascii"
-theme = "my-theme.yaml" # path to a theme YAML; "default" or unset = built-in
+theme = "my-theme.yaml" # YAML path, "astra" (also used when unset) or "default" for the previous palette
 recent_files_max = 20
 undo_limit = 200        # capped at 10000
 render_mode = "fast"    # "fast" or unset (dirty-rectangle redraw)
@@ -346,8 +377,8 @@ copy it:
 Active development — a safe, idiomatic Rust FIGlet port that has grown into
 a full ASCII-art TUI editor.
 
-**Version identity:** the Cargo package version (currently `6.4.0`, see
-`CHANGELOG.md`) is the canonical release version. `7.0.x` git tags are
+Run `figby -v` to check the installed release. The Cargo package version
+(currently `6.5.0`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
 milestone markers for the animation-editor line, not package versions — the
 package continued on the `6.0.x` hardening line after `7.0.0-rc.1`.
 

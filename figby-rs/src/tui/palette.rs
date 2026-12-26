@@ -574,7 +574,16 @@ impl Palette {
 
 impl Widget for &Palette {
     fn render(self, area: Rect, buf: &mut Buffer) {
-        let block = Block::default().title(" Palette ").borders(Borders::ALL);
+        let block = Block::default()
+            .title(" Palette ")
+            .borders(Borders::ALL)
+            .style(
+                Style::default()
+                    .bg(self.theme.toolbox.bg)
+                    .fg(self.theme.toolbox.fg),
+            )
+            .border_style(Style::default().fg(self.theme.menu.dim))
+            .title_style(Style::default().fg(self.theme.general.primary));
         let inner = block.inner(area);
         Widget::render(block, area, buf);
 

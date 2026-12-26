@@ -141,6 +141,8 @@ pub struct Layer {
     pub link: Option<usize>,
     pub accepts_lighting: bool,
     pub casts_shadow: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub motion: Option<super::layer_fx::LayerFx>,
 }
 
 impl Layer {
@@ -157,6 +159,7 @@ impl Layer {
             link: None,
             accepts_lighting: true,
             casts_shadow: true,
+            motion: None,
         }
     }
 
@@ -704,21 +707,33 @@ impl LayerStack {
     }
 
     pub fn composite(&self) -> CanvasBuffer {
+        self.composite_inner(None)
+    }
+
+    pub(crate) fn composite_with(&self, index: usize, preview: &CanvasBuffer) -> CanvasBuffer {
+        self.composite_inner(Some((index, preview)))
+    }
+
+    fn composite_inner(&self, preview: Option<(usize, &CanvasBuffer)>) -> CanvasBuffer {
         if self.layers.is_empty() {
             return CanvasBuffer::new(1, 1);
         }
         let w = self.layers[0].buffer.width();
         let h = self.layers[0].buffer.height();
         let mut result = CanvasBuffer::new(w, h);
-        for layer in &self.layers {
+        for (i, layer) in self.layers.iter().enumerate() {
             if !layer.visible {
                 continue;
             }
+            let source = match preview {
+                Some((index, buf)) if index == i => buf,
+                _ => &layer.buffer,
+            };
             let opacity = layer.opacity;
             let blend_mode = layer.blend_mode;
-            for y in 0..h.min(layer.buffer.height()) {
-                for x in 0..w.min(layer.buffer.width()) {
-                    if let Some(top) = layer.buffer.get(x, y) {
+            for y in 0..h.min(source.height()) {
+                for x in 0..w.min(source.width()) {
+                    if let Some(top) = source.get(x, y) {
                         if top.ch == ' ' && top.fg.is_none() && top.bg.is_none() {
                             continue;
                         }
@@ -1236,10 +1251,59 @@ impl Default for LayerPanel {
 }
 
 impl LayerPanel {
+    /// Sample the selected layer in isolation. Two half-blocks per terminal
+    /// cell keep the original character aspect ratio on the checkerboard.
+    fn render_layer_preview(&self, frame: &mut Frame, area: Rect, layer: &Layer) {
+        let src = &layer.buffer;
+        let (w, h) = (src.width(), src.height());
+        if w == 0 || h == 0 {
+            return;
+        }
+        let b = frame.buffer_mut();
+        b.set_stringn(
+            area.x,
+            area.y,
+            "LAYER PREVIEW",
+            area.width as usize,
+            Style::default()
+                .fg(self.theme.general.secondary)
+                .add_modifier(Modifier::BOLD),
+        );
+        let scale = (area.width as f64 / w as f64).min((area.height - 2) as f64 / h as f64);
+        let width = (w as f64 * scale).round().max(1.) as u16;
+        let height = (h as f64 * scale).round().max(1.) as u16;
+        let left = area.x + (area.width - width) / 2;
+        let top = area.y + 2;
+        for y in 0..height {
+            for x in 0..width {
+                let sample = |half: usize| {
+                    let bg = if (x / 2 + y) % 2 == 0 {
+                        self.theme.layers.border
+                    } else {
+                        self.theme.menu.dropdown_bg
+                    };
+                    let sx = (2 * x as usize + 1) * w / (2 * width as usize);
+                    let sy = (2 * y as usize + half) * h / (2 * height as usize);
+                    match src.get(sx, sy) {
+                        Some(c) if c.ch != ' ' => c.fg.unwrap_or(self.theme.layers.fg),
+                        Some(c) => c.bg.unwrap_or(bg),
+                        None => bg,
+                    }
+                };
+                b[(left + x, top + y)]
+                    .set_char('▀')
+                    .set_fg(sample(0))
+                    .set_bg(sample(1));
+            }
+        }
+    }
+
     pub fn render_with_stack(&mut self, frame: &mut Frame, area: Rect, stack: &LayerStack) {
         let block = Block::default()
-            .title(" Layers ")
+            .title(format!(" {} layers ", stack.len()))
             .borders(Borders::ALL)
+            .border_style(Style::default().fg(self.theme.layers.border))
+            .title_style(Style::default().fg(self.theme.general.secondary))
             .style(
                 Style::default()
                     .bg(self.theme.layers.bg)
@@ -1300,11 +1364,15 @@ impl LayerPanel {
             let mut bx = inner_x;
             let mut spans: Vec<Span> = Vec::new();
             for (action, icon, label) in buttons {
-                let text = format!(" {icon} {label}");
+                let text = if btn_w >= 7 {
+                    format!(" {icon} {label}")
+                } else {
+                    format!("{:^n$}", label, n = btn_w as usize)
+                };
                 let rect = Rect {
                     x: bx,
                     y: inner_y,
-                    width: btn_w.min(inner_x + inner.width - bx),
+                    width: btn_w.min((inner_x + inner.width).saturating_sub(bx)),
                     height: 1,
                 };
                 self.button_rects.push((action, rect));
@@ -1443,7 +1511,7 @@ impl LayerPanel {
                         active_marker,
                         truncate_str(&display_name, name_max),
                     );
-                    let fg = if is_renaming || is_drag_target {
+                    let fg = if is_renaming || is_drag_target || is_active {
                         self.theme.general.primary
                     } else {
                         self.theme.layers.fg
@@ -1452,9 +1520,18 @@ impl LayerPanel {
                         ratatui::widgets::Paragraph::new(Line::from(Span::styled(
                             name_label,
                             Style::default().bg(row_bg).fg(fg),
-                        ))),
+                        )))
+                        .style(Style::default().bg(row_bg)),
                         rect,
                     );
+                    if layer.motion.is_some() && !is_renaming && rect.width >= 8 {
+                        frame.buffer_mut().set_string(
+                            rect.right() - 4,
+                            rect.y,
+                            " FX",
+                            Style::default().fg(self.theme.general.warning).bg(row_bg),
+                        );
+                    }
                 }
                 LayerRow::Attrs(real_idx) => {
                     let layer = &stack.layers[real_idx];
@@ -1502,10 +1579,7 @@ impl LayerPanel {
                         String::new()
                     };
 
-                    let attr_style = Style::default()
-                        .bg(row_bg)
-                        .fg(self.theme.general.secondary)
-                        .add_modifier(Modifier::DIM);
+                    let attr_style = Style::default().bg(row_bg).fg(self.theme.general.secondary);
 
                     let attr_label = if inner.width >= 8 {
                         format!(
@@ -1534,10 +1608,23 @@ impl LayerPanel {
                     frame.render_widget(
                         ratatui::widgets::Paragraph::new(Line::from(Span::styled(
                             attr_label, attr_style,
-                        ))),
+                        )))
+                        .style(Style::default().bg(row_bg)),
                         rect,
                     );
                 }
+            }
+        }
+
+        // Only use genuinely spare rows. The preview never displaces a layer
+        // or a drag target, including when groups expand.
+        if inner.width >= 18
+            && self.drag.is_none()
+            && visible_rows.saturating_sub(total_display_rows.saturating_sub(scroll)) >= 14
+        {
+            if let Some(layer) = stack.layers.get(stack.active) {
+                let area = Rect::new(inner.x + 1, inner.bottom() - 12, inner.width - 2, 12);
+                self.render_layer_preview(frame, area, layer);
             }
         }
 

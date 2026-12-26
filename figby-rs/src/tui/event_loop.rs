@@ -97,6 +97,10 @@ impl TuiApp {
                         || self.welcome.fade_in.is_some()
                         || self.welcome.fx.is_some()
                         || self.frame.effects.needs_redraw()
+                        || (self.editor.motion_preview.is_some()
+                            && self.ui.mode == AppMode::ImageEditor
+                            && now.saturating_duration_since(self.frame.last_draw_time)
+                                >= Duration::from_millis(32))
                         || welcome_anim_due
                         || inline_playing_due
                         || (self.ctx.throbber.is_active()
