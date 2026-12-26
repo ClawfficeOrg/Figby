@@ -32,3 +32,15 @@ style in recordings that use absolute mouse positions.
 ## Documentation site
 
 List every documentation route during prerendering because collapsed navigation hides links from crawlers. For a clipped asciinema replay, process earlier output events before showing the clip. Terminal redraws depend on state from previous frames.
+
+### Rehearsing Figby lessons
+
+Use Props before pressing K for keyframes. With Layers active, Enter can
+toggle visibility instead of closing a polygon, so click the first vertex
+again. Fill needs a different replacement character. Test for the new cells
+after the click. Extract posters from a constant frame rate stream into a
+fresh file so a final hold cannot leave the previous poster in place.
+
+The glyph set and control captions are independent. Set both for capture,
+load the web font before Ghostty opens its canvas, and supply the matching
+font to agg for GIFs and video. Test the web player without local fonts.

@@ -317,6 +317,12 @@ checklist) — don't batch multiple tasks into one unverified pass.
 - [x] `8.7.5` Build the Dockerized Figby docs site with tool walkthroughs,
   terminal playback, GIF fallbacks and the five-part Orbit project.
 
+- [x] `8.7.6` Record Figby walkthroughs for all 16 tools and each documentation
+  section. Embed timed instructions with chapter seeking and GIF fallbacks.
+
+- [x] `8.7.7` Record the 6.6.1 editor with Nerd Font icons and labels and
+  bundle the matching glyphs for web playback.
+
 ## Verification
 
 - Run `cargo build`, `cargo test`, `cargo clippy`, `cargo fmt` after every

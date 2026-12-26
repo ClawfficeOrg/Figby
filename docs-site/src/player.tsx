@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  ChevronDown,
   Play,
   Pause,
   Maximize,
@@ -14,7 +15,7 @@ const stamp = (t: number) =>
   Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
 type Event = [number, string, string];
 export function Player({ clip, label }: { clip: Clip; label: string }) {
-  const { source, start, duration, cols, rows } = clips[clip];
+  const { source, start, duration, cols, rows, steps } = clips[clip];
   const cast = source === "dusk" ? "/dusk.cast" : "/media/" + source + ".cast";
   const host = useRef<HTMLDivElement>(null),
     box = useRef<HTMLDivElement>(null);
@@ -39,8 +40,15 @@ export function Player({ clip, label }: { clip: Clip; label: string }) {
     setPlaying(!playing);
   }
   const gif = format === "GIF";
+  const nextStep = steps.findIndex((step) => step.at > time);
+  const currentStep = (nextStep < 0 ? steps.length : nextStep) - 1;
+  function playFrom(at: number) {
+    setLoaded(true);
+    change(at);
+    setPlaying(true);
+  }
   useEffect(() => {
-    const handler = () => setFull(!!document.fullscreenElement);
+    const handler = () => setFull(document.fullscreenElement === box.current);
     document.addEventListener("fullscreenchange", handler);
     return () => document.removeEventListener("fullscreenchange", handler);
   }, []);
@@ -59,14 +67,23 @@ export function Player({ clip, label }: { clip: Clip; label: string }) {
         }),
       ]);
       const ghostty = await Ghostty.load(wasm.default);
-      await document.fonts.load("16px FigMono");
+      // Ghostty measures cells when opening the canvas. Load both faces first.
+      await Promise.all([
+        document.fonts.load("16px FigMono"),
+        document.fonts.load("16px FigbyIcons", "\uf1fc"),
+      ]);
       if (!alive || !host.current) return;
       let absolute = 0;
       const frames: { at: number; data: string }[] = [];
       for (const line of raw.trim().split("\n").slice(1)) {
         const [dt, kind, data] = JSON.parse(line) as Event;
         absolute += dt;
-        if (absolute > start + duration + 0.0001) break;
+        // A chapter can end at the exact time of the next clear-screen event.
+        if (
+          absolute > start + duration + 0.0001 ||
+          (kind === "m" && absolute >= start + duration - 0.0001)
+        )
+          break;
         if (kind === "o") frames.push({ at: absolute - start, data });
       }
       if (!frames.length) throw Error();
@@ -76,7 +93,7 @@ export function Player({ clip, label }: { clip: Clip; label: string }) {
         rows,
         disableStdin: true,
         fontSize: 16,
-        fontFamily: "FigMono, monospace",
+        fontFamily: "FigMono, FigbyIcons, monospace",
         scrollback: 0,
         theme: { background: "#0c1021", foreground: "#f5f5ff" },
       });
@@ -114,12 +131,12 @@ export function Player({ clip, label }: { clip: Clip; label: string }) {
   }, [cast, loaded, gif, start, duration, cols, rows]);
   useEffect(() => {
     if (!playing || !ready || gif) return;
-    let frame = 0,
-      last = performance.now();
+    let frame = 0;
+    let last: number | undefined;
     function tick(t: number) {
       clock.current = Math.min(
         duration,
-        clock.current + ((t - last) / 1000) * speed,
+        clock.current + ((t - (last ?? t)) / 1000) * speed,
       );
       last = t;
       paint.current(clock.current);
@@ -250,6 +267,38 @@ export function Player({ clip, label }: { clip: Clip; label: string }) {
           {full ? <Minimize /> : <Maximize />}
         </button>
       </div>
+      {steps.length > 0 && (
+        <details className="walkthrough">
+          <summary title="Show walkthrough steps">
+            <span>
+              {gif
+                ? steps.length + " steps"
+                : `Step ${currentStep + 1}/${steps.length}`}
+            </span>
+            {gif ? "Follow along with the GIF" : steps[currentStep].text}
+            <ChevronDown />
+          </summary>
+          <ol aria-label="Walkthrough steps">
+            {steps.map(({ at, text }, i) => (
+              <li key={at}>
+                {gif ? (
+                  <span>
+                    {i + 1}. {text}
+                  </span>
+                ) : (
+                  <button
+                    aria-current={i === currentStep ? "step" : undefined}
+                    onClick={() => playFrom(at)}
+                  >
+                    <span>{stamp(at)}</span>
+                    {text}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
     </div>
   );
 }

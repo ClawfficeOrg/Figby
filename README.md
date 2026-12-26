@@ -17,7 +17,8 @@ Original C source lives in `c-figlet/` for reference; the Rust port lives in
 ## Documentation site
 
 [Run the documentation site](docs-site/README.md) with Docker. Its
-recorded walkthroughs cover all 16 tools. The five-part Orbit tutorial
+41 walkthroughs cover all 16 tools and include clickable steps, local
+Nerd Font icons and GIF fallbacks. The five-part Orbit tutorial
 starts with an installed font and ends with a keyboard-controlled terminal
 app. [Download the project](docs-site/public/orbit.zip) to follow along.
 
@@ -420,7 +421,7 @@ Active development — a safe, idiomatic Rust FIGlet port that has grown into
 a full ASCII-art TUI editor.
 
 Run `figby -v` to check the installed release. The Cargo package version
-(currently `6.6.0`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
+(currently `6.6.1`, see [CHANGELOG.md](CHANGELOG.md)) is the canonical release version. `7.0.x` git tags are
 milestone markers for the animation-editor line, not package versions — the
 package continued on the `6.0.x` hardening line after `7.0.0-rc.1`.
 

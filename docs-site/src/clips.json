@@ -1,6 +1,7 @@
 {
   "dusk": {
     "source": "dusk",
+    "steps": [],
     "start": 0,
     "duration": 12.0,
     "cols": 216,
@@ -8,274 +9,1207 @@
   },
   "cli": {
     "source": "cli",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Run figby -v to verify the binary on your PATH."
+      },
+      {
+        "at": 3.69,
+        "text": "Check the standard font with a short word."
+      },
+      {
+        "at": 8.205,
+        "text": "Render a greeting with the default font."
+      },
+      {
+        "at": 12.17,
+        "text": "Change the font to slant and compare the letters."
+      },
+      {
+        "at": 16.63,
+        "text": "Use -W to keep the full width of each letter."
+      },
+      {
+        "at": 21.145,
+        "text": "Switch to -k to remove gaps between the same letters."
+      },
+      {
+        "at": 25.66,
+        "text": "Centre the word inside a 72-column header."
+      },
+      {
+        "at": 30.01,
+        "text": "Pipe a status message to Figby on standard input."
+      },
+      {
+        "at": 34.36,
+        "text": "Inspect the canvas, title variable and placeholder in orbit.ftmp."
+      },
+      {
+        "at": 38.38,
+        "text": "Run figby -T to put the banner above the status line."
+      },
+      {
+        "at": 42.675,
+        "text": "Convert console.png to a 62 \u00d7 18 colour grid."
+      },
+      {
+        "at": 48.895,
+        "text": "Compare the same screenshot in dithered braille."
+      }
+    ],
     "start": 0,
-    "duration": 22.135,
+    "duration": 55.335,
     "cols": 72,
     "rows": 22
   },
   "first-command": {
     "source": "cli",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Run figby -v to verify the binary on your PATH."
+      },
+      {
+        "at": 3.69,
+        "text": "Check the standard font with a short word."
+      }
+    ],
     "start": 0,
-    "duration": 4.115,
+    "duration": 8.205,
+    "cols": 72,
+    "rows": 22
+  },
+  "hello": {
+    "source": "cli",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Render a greeting with the default font."
+      },
+      {
+        "at": 3.965,
+        "text": "Change the font to slant and compare the letters."
+      }
+    ],
+    "start": 8.205,
+    "duration": 8.425,
     "cols": 72,
     "rows": 22
   },
   "layouts": {
     "source": "cli",
-    "start": 4.115,
-    "duration": 4.115,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Use -W to keep the full width of each letter."
+      },
+      {
+        "at": 4.515,
+        "text": "Switch to -k to remove gaps between the same letters."
+      }
+    ],
+    "start": 16.63,
+    "duration": 9.03,
     "cols": 72,
     "rows": 22
   },
   "align": {
     "source": "cli",
-    "start": 8.23,
-    "duration": 3.92,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Centre the word inside a 72-column header."
+      },
+      {
+        "at": 4.35,
+        "text": "Pipe a status message to Figby on standard input."
+      }
+    ],
+    "start": 25.66,
+    "duration": 8.7,
     "cols": 72,
     "rows": 22
   },
   "templates": {
     "source": "cli",
-    "start": 12.15,
-    "duration": 3.855,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Inspect the canvas, title variable and placeholder in orbit.ftmp."
+      },
+      {
+        "at": 4.02,
+        "text": "Run figby -T to put the banner above the status line."
+      }
+    ],
+    "start": 34.36,
+    "duration": 8.315,
     "cols": 72,
     "rows": 22
   },
   "images": {
     "source": "cli",
-    "start": 16.005,
-    "duration": 6.13,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Convert console.png to a 62 \u00d7 18 colour grid."
+      },
+      {
+        "at": 6.22,
+        "text": "Compare the same screenshot in dithered braille."
+      }
+    ],
+    "start": 42.675,
+    "duration": 12.66,
     "cols": 72,
     "rows": 22
   },
+  "spray": {
+    "source": "details",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Pick Spray and open Props. Press ] twice to widen the brush."
+      },
+      {
+        "at": 2.6029,
+        "text": "Click Char and enter a dot to spray small stars."
+      },
+      {
+        "at": 5.2075,
+        "text": "Click the minus beside Density to lower it from 35% to 20%."
+      },
+      {
+        "at": 7.8092,
+        "text": "Choose a pale yellow with h, then drag short passes across the sky."
+      }
+    ],
+    "start": 6.322,
+    "duration": 14.2728,
+    "cols": 120,
+    "rows": 44
+  },
+  "braille": {
+    "source": "details",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Select Braille. Start at the end of the right trail."
+      },
+      {
+        "at": 2.6051,
+        "text": "Press Space, Right, Space to draw the top pair of dots."
+      },
+      {
+        "at": 5.2101,
+        "text": "Alternate Down and Space twice. Move left to add the last dot."
+      }
+    ],
+    "start": 20.5948,
+    "duration": 10.133,
+    "cols": 120,
+    "rows": 44
+  },
+  "text": {
+    "source": "details",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Choose Text in the toolbox, then open the Text tab on the right."
+      },
+      {
+        "at": 2.6003,
+        "text": "Type OK into the sidebar. Move over the canvas to preview it."
+      },
+      {
+        "at": 5.2041,
+        "text": "Click in the upper right to place the block. Look for Rasterize."
+      }
+    ],
+    "start": 30.7277,
+    "duration": 10.4105,
+    "cols": 120,
+    "rows": 44
+  },
+  "emitter": {
+    "source": "details",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Choose Emitter and click the lamp on the lighthouse."
+      },
+      {
+        "at": 2.6052,
+        "text": "Use Down and Enter to set horizontal velocity from 1 to 8."
+      },
+      {
+        "at": 5.2073,
+        "text": "Set vertical velocity from \u22126 to \u22121 so the sparks rise."
+      },
+      {
+        "at": 7.8181,
+        "text": "Press Escape to close the controls and watch the drift."
+      }
+    ],
+    "start": 41.1383,
+    "duration": 11.6502,
+    "cols": 120,
+    "rows": 44
+  },
+  "lighting": {
+    "source": "details",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Pick Lighting, open Props and press uppercase G."
+      },
+      {
+        "at": 2.6021,
+        "text": "Press uppercase P to add a point light, then + to brighten it."
+      },
+      {
+        "at": 5.2072,
+        "text": "Use the left arrow to move the light toward the lighthouse."
+      },
+      {
+        "at": 7.8123,
+        "text": "Press uppercase C to compare tints on the water."
+      }
+    ],
+    "start": 52.7884,
+    "duration": 11.8832,
+    "cols": 120,
+    "rows": 44
+  },
+  "export": {
+    "source": "export",
+    "steps": [
+      {
+        "at": 0,
+        "text": "With the three effects loaded, open Layer FX and choose Play all."
+      },
+      {
+        "at": 4.3288,
+        "text": "Ctrl+E opens Export. Press T to switch from PNG to APNG."
+      },
+      {
+        "at": 6.9301,
+        "text": "Check the frame count. Keep 25 fps for this 1.7 second loop."
+      },
+      {
+        "at": 9.5338,
+        "text": "Enter a fresh filename. Press Enter to start the background export."
+      },
+      {
+        "at": 12.6202,
+        "text": "Preview the layers again while Figby writes the animation."
+      }
+    ],
+    "start": 3.7729,
+    "duration": 16.6848,
+    "cols": 120,
+    "rows": 44
+  },
   "font": {
     "source": "font",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Press N to open the system font browser."
+      },
+      {
+        "at": 6.4098,
+        "text": "Filter for Menlo and press Enter. Replace the point size with 12."
+      },
+      {
+        "at": 9.3624,
+        "text": "Choose block with Right. Press Enter to generate the glyphs."
+      },
+      {
+        "at": 13.8548,
+        "text": "In Overview, press uppercase W and clear the preview with Backspace."
+      },
+      {
+        "at": 16.4585,
+        "text": "Type ORBIT and confirm with Enter. Check the spacing in the preview."
+      },
+      {
+        "at": 21.404,
+        "text": "Type /O to find the capital O. Press Enter to inspect the glyph."
+      },
+      {
+        "at": 25.3383,
+        "text": "Press H to inspect the header. Escape returns to Overview."
+      },
+      {
+        "at": 27.9423,
+        "text": "Press S to inspect the smushing rules for adjacent letters."
+      }
+    ],
     "start": 0,
-    "duration": 21.506,
+    "duration": 31.3264,
     "cols": 120,
     "rows": 44
   },
   "import-font": {
     "source": "font",
-    "start": 2.1057,
-    "duration": 8.3964,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Press N to open the system font browser."
+      },
+      {
+        "at": 4.2703,
+        "text": "Filter for Menlo and press Enter. Replace the point size with 12."
+      },
+      {
+        "at": 7.2229,
+        "text": "Choose block with Right. Press Enter to generate the glyphs."
+      }
+    ],
+    "start": 2.1395,
+    "duration": 11.7153,
     "cols": 120,
     "rows": 44
   },
   "banner": {
     "source": "font",
-    "start": 10.5021,
-    "duration": 3.4408,
+    "steps": [
+      {
+        "at": 0,
+        "text": "In Overview, press uppercase W and clear the preview with Backspace."
+      },
+      {
+        "at": 2.6037,
+        "text": "Type ORBIT and confirm with Enter. Check the spacing in the preview."
+      }
+    ],
+    "start": 13.8548,
+    "duration": 7.5491,
     "cols": 120,
     "rows": 44
   },
   "glyphs": {
     "source": "font",
-    "start": 13.9429,
-    "duration": 7.5631,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Type /O to find the capital O. Press Enter to inspect the glyph."
+      },
+      {
+        "at": 3.9344,
+        "text": "Press H to inspect the header. Escape returns to Overview."
+      },
+      {
+        "at": 6.5383,
+        "text": "Press S to inspect the smushing rules for adjacent letters."
+      }
+    ],
+    "start": 21.404,
+    "duration": 9.9225,
+    "cols": 120,
+    "rows": 44
+  },
+  "layers": {
+    "source": "layers",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Open layout.figmap. Select Banner in the Layers panel."
+      },
+      {
+        "at": 2.6879,
+        "text": "Click the eye under Banner to hide the word. Click again to restore it."
+      },
+      {
+        "at": 5.2894,
+        "text": "Press uppercase M to add a blank mask. It hides the lettering."
+      },
+      {
+        "at": 7.8915,
+        "text": "Lowercase m disables the mask. Uppercase M removes it."
+      },
+      {
+        "at": 10.4959,
+        "text": "Open Layers with Alt+L. Add a layer and press F2 to rename it."
+      }
+    ],
+    "start": 2.1381,
+    "duration": 15.4415,
     "cols": 120,
     "rows": 44
   },
   "orbit": {
     "source": "orbit",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Start Orbit with the Aurora station selected."
+      },
+      {
+        "at": 2.4026,
+        "text": "Press j to select Harbour. Watch the frequency change."
+      },
+      {
+        "at": 5.0217,
+        "text": "Press j again to switch to Solstice."
+      },
+      {
+        "at": 7.524,
+        "text": "Press Space to freeze the waveform."
+      },
+      {
+        "at": 9.8383,
+        "text": "Press k to move back to Harbour while paused."
+      },
+      {
+        "at": 12.1452,
+        "text": "Press Space to resume the simulated signal."
+      }
+    ],
     "start": 0,
-    "duration": 9.302,
+    "duration": 14.7608,
     "cols": 72,
     "rows": 24
   },
   "interface": {
     "source": "orbit",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Start Orbit with the Aurora station selected."
+      },
+      {
+        "at": 2.4026,
+        "text": "Press j to select Harbour. Watch the frequency change."
+      },
+      {
+        "at": 5.0217,
+        "text": "Press j again to switch to Solstice."
+      },
+      {
+        "at": 7.524,
+        "text": "Press Space to freeze the waveform."
+      },
+      {
+        "at": 9.8383,
+        "text": "Press k to move back to Harbour while paused."
+      },
+      {
+        "at": 12.1452,
+        "text": "Press Space to resume the simulated signal."
+      }
+    ],
     "start": 0,
-    "duration": 9.302,
+    "duration": 14.7608,
     "cols": 72,
     "rows": 24
   },
+  "quickstart": {
+    "source": "quickstart",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Press C. Enter 32 for width, Down, then 12 for height."
+      },
+      {
+        "at": 3.3875,
+        "text": "Select Brush. Press h and enter 6afae6 for a mint status light."
+      },
+      {
+        "at": 6.2052,
+        "text": "Drag two short strokes to light up the top left of the panel."
+      },
+      {
+        "at": 8.8103,
+        "text": "Open File with Alt+F and choose Save as Figmap."
+      },
+      {
+        "at": 11.9679,
+        "text": "Give the editable project a new name and confirm with Enter."
+      }
+    ],
+    "start": 2.1337,
+    "duration": 15.0503,
+    "cols": 120,
+    "rows": 44
+  },
+  "sunset": {
+    "source": "sunset",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Press C to make a 64 \u00d7 30 canvas. Use Down to change fields."
+      },
+      {
+        "at": 3.3908,
+        "text": "Pick Brush. Press h, enter 101439 and drag across the top."
+      },
+      {
+        "at": 7.0724,
+        "text": "Paint from dark blue to violet. Change the hex colour for each band."
+      },
+      {
+        "at": 17.2038,
+        "text": "Add a peach horizon with ff9170. Darken the water below it."
+      },
+      {
+        "at": 27.8778,
+        "text": "Use Eyedropper to pick up the horizon colour, then return to Brush."
+      },
+      {
+        "at": 30.4827,
+        "text": "Add shorter strokes on the water for the reflection."
+      }
+    ],
+    "start": 2.139,
+    "duration": 34.5611,
+    "cols": 120,
+    "rows": 44
+  },
   "timeline": {
     "source": "timeline",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Press F and open the four-layer Orbit layout."
+      },
+      {
+        "at": 4.7454,
+        "text": "Click the eye under each layer to isolate the console frame."
+      },
+      {
+        "at": 7.6525,
+        "text": "Restore Banner, Planet and Telemetry one at a time."
+      },
+      {
+        "at": 12.8391,
+        "text": "Select Banner. Open Layer FX and choose Sweep."
+      },
+      {
+        "at": 15.4442,
+        "text": "Click Speed twice for half speed. Enable Loop."
+      },
+      {
+        "at": 18.0457,
+        "text": "Switch to Planet with the right arrow. Choose Coalesce."
+      },
+      {
+        "at": 20.6509,
+        "text": "Match the speed and loop settings. Click Play all."
+      },
+      {
+        "at": 28.4988,
+        "text": "Choose Layers, then Alt+A and Add Frame to start the timeline."
+      },
+      {
+        "at": 31.1454,
+        "text": "Press uppercase A twice for two more snapshots. Step left one frame."
+      },
+      {
+        "at": 33.7468,
+        "text": "Open Props so the Layers panel releases K. Press uppercase K."
+      },
+      {
+        "at": 36.7507,
+        "text": "Escape returns to the timeline. Press F8 to preview the sequence."
+      }
+    ],
     "start": 0,
-    "duration": 27.0394,
+    "duration": 40.9873,
     "cols": 120,
     "rows": 44
   },
   "composition": {
     "source": "timeline",
-    "start": 2.1057,
-    "duration": 4.7113,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Press F and open the four-layer Orbit layout."
+      },
+      {
+        "at": 2.6047,
+        "text": "Click the eye under each layer to isolate the console frame."
+      },
+      {
+        "at": 5.5118,
+        "text": "Restore Banner, Planet and Telemetry one at a time."
+      }
+    ],
+    "start": 2.1407,
+    "duration": 10.6984,
     "cols": 120,
     "rows": 44
   },
   "orbit-motion": {
     "source": "timeline",
-    "start": 6.817,
-    "duration": 7.833,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Select Banner. Open Layer FX and choose Sweep."
+      },
+      {
+        "at": 2.6051,
+        "text": "Click Speed twice for half speed. Enable Loop."
+      },
+      {
+        "at": 5.2066,
+        "text": "Switch to Planet with the right arrow. Choose Coalesce."
+      },
+      {
+        "at": 7.8118,
+        "text": "Match the speed and loop settings. Click Play all."
+      }
+    ],
+    "start": 12.8391,
+    "duration": 15.6596,
     "cols": 120,
     "rows": 44
   },
   "frames": {
     "source": "timeline",
-    "start": 14.65,
-    "duration": 8.0949,
-    "cols": 120,
-    "rows": 44
-  },
-  "script": {
-    "source": "timeline",
-    "start": 22.7449,
-    "duration": 4.2945,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Choose Layers, then Alt+A and Add Frame to start the timeline."
+      },
+      {
+        "at": 2.6467,
+        "text": "Press uppercase A twice for two more snapshots. Step left one frame."
+      },
+      {
+        "at": 5.2481,
+        "text": "Open Props so the Layers panel releases K. Press uppercase K."
+      },
+      {
+        "at": 8.2519,
+        "text": "Escape returns to the timeline. Press F8 to preview the sequence."
+      }
+    ],
+    "start": 28.4988,
+    "duration": 12.4885,
     "cols": 120,
     "rows": 44
   },
   "brush": {
     "source": "tools",
-    "start": 6.3654,
-    "duration": 3.3825,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Add a layer with Alt+L, Enter. Press F2 to name it Signals."
+      },
+      {
+        "at": 2.9685,
+        "text": "Select Brush. Press h and enter ffdc79 for gold."
+      },
+      {
+        "at": 5.7796,
+        "text": "Drag three short rows in the upper left to build a signal."
+      }
+    ],
+    "start": 3.7779,
+    "duration": 10.431,
     "cols": 120,
     "rows": 44
   },
   "move": {
     "source": "tools",
-    "start": 9.748,
-    "duration": 1.9931,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Choose Move. Check that Signals is the active layer."
+      },
+      {
+        "at": 2.6051,
+        "text": "Drag the gold signal ten columns to the right."
+      },
+      {
+        "at": 5.2101,
+        "text": "Only the signal moves. Use Ctrl+Z to compare, then drag again."
+      }
+    ],
+    "start": 14.2089,
+    "duration": 9.4623,
     "cols": 120,
     "rows": 44
   },
   "rotate": {
     "source": "tools",
-    "start": 11.7411,
-    "duration": 2.4069,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Choose Select and drag a box around the signal."
+      },
+      {
+        "at": 2.6027,
+        "text": "Choose Rotate and drag right for a quarter turn."
+      },
+      {
+        "at": 5.2077,
+        "text": "Press Ctrl+Z to restore the horizontal signal. Escape clears the box."
+      }
+    ],
+    "start": 23.6712,
+    "duration": 9.1507,
     "cols": 120,
     "rows": 44
   },
   "marquee": {
     "source": "tools",
-    "start": 14.148,
-    "duration": 3.1027,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Choose Select. Leave one clear cell around the gold block."
+      },
+      {
+        "at": 2.6034,
+        "text": "Drag between opposite corners, then release to set the boundary."
+      },
+      {
+        "at": 5.2087,
+        "text": "Switch to Move and drag inside the box. Escape clears the selection."
+      }
+    ],
+    "start": 32.822,
+    "duration": 9.8532,
     "cols": 120,
     "rows": 44
   },
   "lasso": {
     "source": "tools",
-    "start": 17.2507,
-    "duration": 3.7344,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Select Beacon and sails, then pick Lasso."
+      },
+      {
+        "at": 2.6022,
+        "text": "Hold the mouse down. Trace the mast and the outside of the hull."
+      },
+      {
+        "at": 5.2046,
+        "text": "Release near the first point to close the outline. Escape clears it."
+      }
+    ],
+    "start": 42.6752,
+    "duration": 9.7015,
     "cols": 120,
     "rows": 44
   },
   "circle": {
     "source": "tools",
-    "start": 20.9851,
-    "duration": 3.1085,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Select Sun and light. Choose Circle in the toolbox."
+      },
+      {
+        "at": 2.6051,
+        "text": "Start at the centre of the sun. Drag outward to increase the radius."
+      },
+      {
+        "at": 5.2102,
+        "text": "Check the curved boundary at the horizon. Press Escape to clear it."
+      }
+    ],
+    "start": 52.3767,
+    "duration": 9.7049,
     "cols": 120,
     "rows": 44
   },
   "polygon": {
     "source": "tools",
-    "start": 24.0936,
-    "duration": 4.7255,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Select Beacon and sails. Choose Polygon."
+      },
+      {
+        "at": 2.6022,
+        "text": "Click around the right sail in order, starting at the mast."
+      },
+      {
+        "at": 6.174,
+        "text": "Click the first point again to close the outline."
+      }
+    ],
+    "start": 62.0816,
+    "duration": 11.1603,
     "cols": 120,
     "rows": 44
   },
   "fill": {
     "source": "tools",
-    "start": 28.8191,
-    "duration": 2.2839,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Select Signals. In Brush properties, change Char to #."
+      },
+      {
+        "at": 3.021,
+        "text": "Choose Fill. Press h, enter ff718a and confirm with Enter."
+      },
+      {
+        "at": 5.8562,
+        "text": "Click inside the gold block to change all connected cells."
+      }
+    ],
+    "start": 73.242,
+    "duration": 8.7695,
     "cols": 120,
     "rows": 44
   },
   "line": {
     "source": "tools",
-    "start": 31.103,
-    "duration": 2.6366,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Restore the solid block in Brush properties, then choose Line."
+      },
+      {
+        "at": 2.6051,
+        "text": "Hold the first endpoint and drag the second to preview the angle."
+      },
+      {
+        "at": 5.2078,
+        "text": "Release to commit. Draw a second rail horizontally."
+      }
+    ],
+    "start": 82.0114,
+    "duration": 8.6769,
     "cols": 120,
     "rows": 44
   },
   "eraser": {
     "source": "tools",
-    "start": 33.7396,
-    "duration": 2.5164,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Select Eraser. Keep the Signals layer active."
+      },
+      {
+        "at": 2.6039,
+        "text": "Drag down through both rails to expose the sky."
+      },
+      {
+        "at": 5.2088,
+        "text": "Cut a second gap four columns to the right."
+      }
+    ],
+    "start": 90.6883,
+    "duration": 8.6723,
     "cols": 120,
     "rows": 44
   },
   "eyedropper": {
     "source": "tools",
-    "start": 36.256,
-    "duration": 2.8115,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Choose Eyedropper. Sample the bright centre of the sun."
+      },
+      {
+        "at": 2.6014,
+        "text": "Check the foreground swatch, then switch back to Brush."
+      },
+      {
+        "at": 5.2065,
+        "text": "Paint the sampled colour along the edge of the sail."
+      }
+    ],
+    "start": 99.3606,
+    "duration": 8.7591,
     "cols": 120,
     "rows": 44
   },
-  "spray": {
-    "source": "tools",
-    "start": 39.0675,
-    "duration": 2.4249,
+  "shortcuts": {
+    "source": "workspace",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Press F on the welcome screen to open a Figmap."
+      },
+      {
+        "at": 2.6051,
+        "text": "Alt+F opens File. Find Save as Figmap, then press Escape."
+      },
+      {
+        "at": 5.2075,
+        "text": "Alt+L opens Layers. Find New Layer, then press Escape."
+      },
+      {
+        "at": 7.8125,
+        "text": "Alt+A opens Animation. Find Add Frame, then press Escape."
+      },
+      {
+        "at": 10.4175,
+        "text": "F9 opens the graph editor. Escape returns to the artwork."
+      }
+    ],
+    "start": 2.1468,
+    "duration": 15.4551,
     "cols": 120,
     "rows": 44
   },
-  "braille": {
-    "source": "tools",
-    "start": 41.4924,
-    "duration": 3.7731,
+  "settings": {
+    "source": "workspace",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Open View with Alt+V. Cycle Controls shows the current layout."
+      },
+      {
+        "at": 2.6041,
+        "text": "Choose Cycle Controls to show just the Nerd Font icons."
+      },
+      {
+        "at": 5.8247,
+        "text": "Repeat for labels only. Compare the toolbox and layer buttons."
+      },
+      {
+        "at": 9.0432,
+        "text": "Cycle again to pair icons with labels. Figby remembers the choice."
+      }
+    ],
+    "start": 17.6019,
+    "duration": 13.3458,
     "cols": 120,
     "rows": 44
   },
-  "text": {
-    "source": "tools",
-    "start": 45.2655,
-    "duration": 3.6242,
-    "cols": 120,
-    "rows": 44
-  },
-  "emitter": {
-    "source": "tools",
-    "start": 48.8897,
-    "duration": 3.6831,
-    "cols": 120,
-    "rows": 44
-  },
-  "lighting": {
-    "source": "tools",
-    "start": 52.5728,
-    "duration": 4.5944,
+  "script": {
+    "source": "workspace",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Press F6 to inspect the sample sequence and its canvas target."
+      },
+      {
+        "at": 2.6049,
+        "text": "Ctrl+R replays the sequence. Watch the canvas above the editor."
+      },
+      {
+        "at": 5.2081,
+        "text": "Press F7 to run a single expression without editing the sample."
+      },
+      {
+        "at": 7.8131,
+        "text": "Press Enter to assemble the harbour over 800 milliseconds."
+      }
+    ],
+    "start": 30.9477,
+    "duration": 11.1232,
     "cols": 120,
     "rows": 44
   },
   "build": {
     "source": "build",
+    "steps": [
+      {
+        "at": 0,
+        "text": "New 64 x 30 canvas"
+      },
+      {
+        "at": 2.9345,
+        "text": "Sky and sea"
+      },
+      {
+        "at": 10.1648,
+        "text": "Sun and light"
+      },
+      {
+        "at": 15.0072,
+        "text": "Headlands"
+      },
+      {
+        "at": 20.4672,
+        "text": "Beacon and sails"
+      },
+      {
+        "at": 25.9776,
+        "text": "Starlight"
+      },
+      {
+        "at": 29.1204,
+        "text": "FIGBY"
+      },
+      {
+        "at": 35.6888,
+        "text": "Save layered Figmap"
+      }
+    ],
     "start": 0,
-    "duration": 38.4555,
+    "duration": 39.0111,
     "cols": 120,
     "rows": 44
   },
   "controls": {
     "source": "controls",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Open the three-layer animation"
+      },
+      {
+        "at": 4.1549,
+        "text": "Icons and labels"
+      },
+      {
+        "at": 7.6031,
+        "text": "View / Cycle Controls / Icons"
+      },
+      {
+        "at": 11.275,
+        "text": "View / Cycle Controls / Labels"
+      },
+      {
+        "at": 14.9226,
+        "text": "View / Cycle Controls / Both"
+      }
+    ],
     "start": 0,
-    "duration": 20.2686,
+    "duration": 20.3237,
     "cols": 144,
     "rows": 50
   },
   "effects": {
     "source": "effects",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Coalesce the canvas"
+      },
+      {
+        "at": 7.2257,
+        "text": "Place the lighthouse emitter"
+      },
+      {
+        "at": 9.3125,
+        "text": "Set wind and lift"
+      },
+      {
+        "at": 10.8472,
+        "text": "Select a warm gold"
+      },
+      {
+        "at": 14.1935,
+        "text": "Sweep with particles"
+      }
+    ],
     "start": 0,
-    "duration": 19.7851,
+    "duration": 19.6819,
     "cols": 144,
     "rows": 50
   },
   "ensemble": {
     "source": "ensemble",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Open the F9 sweep project"
+      },
+      {
+        "at": 6.1122,
+        "text": "Coalesce the stars"
+      },
+      {
+        "at": 8.0948,
+        "text": "Fade in the beacon and sails at half speed"
+      },
+      {
+        "at": 10.3781,
+        "text": "Play all three layers"
+      },
+      {
+        "at": 16.5198,
+        "text": "Save the editable project"
+      },
+      {
+        "at": 18.9349,
+        "text": "Export 43 APNG frames"
+      },
+      {
+        "at": 21.5848,
+        "text": "Replay during export"
+      }
+    ],
     "start": 0,
-    "duration": 25.3207,
+    "duration": 25.3424,
     "cols": 144,
     "rows": 50
   },
   "studio": {
     "source": "studio",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Open the layered harbour"
+      },
+      {
+        "at": 4.7665,
+        "text": "Coalesce the FIGBY layer"
+      },
+      {
+        "at": 10.0881,
+        "text": "Edit Sweep in the F9 graph"
+      },
+      {
+        "at": 16.7369,
+        "text": "Apply the edited graph"
+      },
+      {
+        "at": 22.0879,
+        "text": "Save the motion project"
+      }
+    ],
     "start": 0,
-    "duration": 25.1829,
+    "duration": 25.3066,
     "cols": 144,
     "rows": 50
   },
   "tour": {
     "source": "tour",
+    "steps": [
+      {
+        "at": 0,
+        "text": "Open / Orbit"
+      },
+      {
+        "at": 4.4582,
+        "text": "Import / Firefly"
+      },
+      {
+        "at": 6.1034,
+        "text": "Create"
+      },
+      {
+        "at": 7.7521,
+        "text": "Pin Afterglow"
+      },
+      {
+        "at": 9.3976,
+        "text": "Orbit"
+      },
+      {
+        "at": 11.0427,
+        "text": "Firefly"
+      },
+      {
+        "at": 12.687,
+        "text": "Custom artwork"
+      },
+      {
+        "at": 15.3922,
+        "text": "Classic"
+      },
+      {
+        "at": 17.0485,
+        "text": "Automatic"
+      }
+    ],
     "start": 0,
-    "duration": 18.67,
+    "duration": 18.6601,
     "cols": 144,
     "rows": 40
   }

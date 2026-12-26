@@ -369,7 +369,7 @@ function Header({
           className="version"
           title="Changelog"
         >
-          v6.6.0
+          v6.6.1
         </a>
         <nav>
           {[
@@ -605,6 +605,9 @@ export function Reader({ slug }: { slug: string }) {
                 </h2>
                 {!(home && i === 0) && <p>{body}</p>}
                 {code && <Code code={code} />}
+                {home && i === 1 && (
+                  <Player clip="hello" label="Render your first Figby banner" />
+                )}
                 {i === 0 && <Extra page={page} />}
               </section>
             ))}

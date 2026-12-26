@@ -11,6 +11,11 @@
     format("woff2");
   font-display: swap;
 }
+@font-face {
+  font-family: FigbyIcons;
+  src: url("/fonts/figby-icons.woff") format("woff");
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   --bg: #101116;
@@ -499,6 +504,63 @@ h2 a:hover svg {
 .gifNote {
   margin-right: auto;
 }
+.walkthrough {
+  width: 100%;
+  border-top: 1px solid #303240;
+  background: #131621;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.walkthrough summary,
+.walkthrough li button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  text-align: left;
+  cursor: pointer;
+  list-style: none;
+}
+.walkthrough summary::-webkit-details-marker {
+  display: none;
+}
+.walkthrough summary span,
+.walkthrough button span {
+  color: var(--mint);
+  white-space: nowrap;
+  font:
+    12px FigMono,
+    monospace;
+}
+.walkthrough summary svg {
+  margin-left: auto;
+  width: 16px;
+}
+.walkthrough[open] summary svg {
+  transform: rotate(180deg);
+}
+.walkthrough ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(250px, 32vh);
+  overflow: auto;
+}
+.walkthrough li > span {
+  display: block;
+  padding: 8px 16px;
+}
+.walkthrough summary:hover,
+.walkthrough button:hover,
+.walkthrough [aria-current] {
+  background: #1b2d33;
+}
+.walkthrough :focus-visible {
+  outline-offset: -3px;
+}
 .player:fullscreen {
   display: flex;
   flex-direction: column;
@@ -510,11 +572,19 @@ h2 a:hover svg {
 .player:fullscreen .screen {
   width: auto;
   height: auto;
+  flex-shrink: 0;
   max-height: calc(100vh - 48px);
   max-width: 100%;
   width: min(100%, calc((100vh - 48px) * var(--ratio, 1.4)));
 }
+.player:fullscreen:has(.walkthrough) .screen {
+  width: min(100%, calc((100vh - 150px) * var(--ratio, 1.4)));
+}
+.player:fullscreen .walkthrough {
+  overflow: auto;
+}
 .player:fullscreen .transport {
+  flex-shrink: 0;
   width: 100%;
 }
 .cards,

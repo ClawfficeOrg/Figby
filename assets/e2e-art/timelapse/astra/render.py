@@ -12,7 +12,7 @@ def render(raw, dest):
     marks = json.loads(raw.with_suffix(".marks").read_text())
     t = last = 0
     pending = ""
-    home = str(Path.home())
+    home = str(Path.cwd())
     end = marks[-1][0] - 0.11
     marker = re.compile(r"\x1b\[\?25(?:l|h\x1b\[\d+;\d+H)")
     cast = dest.with_suffix(".cast")
@@ -49,7 +49,7 @@ def render(raw, dest):
                     chapter = next(chapters, None)
                 # Save As draws absolute paths. Keep cursor columns intact
                 # while omitting the account name from shared recordings.
-                event("o", frame.replace(home, "~".rjust(len(home))), t)
+                event("o", frame.replace(home, "~/Figby".rjust(len(home))), t)
         if chapter or last < end - 3:
             raise ValueError("Incomplete session")
         event("o", "\x1b[0m", end)
@@ -67,7 +67,7 @@ def render(raw, dest):
                 "--line-height",
                 "1.25",
                 "--text-font-family",
-                "ShureTechMono Nerd Font Mono" if dest.name == "controls" else "Menlo",
+                "ShureTechMono Nerd Font Mono",
                 "--last-frame-duration",
                 "1.2",
                 cast,

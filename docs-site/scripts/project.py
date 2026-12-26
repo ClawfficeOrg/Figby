@@ -102,14 +102,17 @@ proc = subprocess.Popen(
 last = time.monotonic()
 decoder = codecs.getincrementaldecoder("utf8")()
 try:
-    for key, delay in [
-        (b"", 1.6),
-        (b"j", 1.65),
-        (b"j", 1.5),
-        (b" ", 1),
-        (b"k", 1.2),
-        (b" ", 2.3),
+    for key, delay, instruction in [
+        (b"", 2.4, "Start Orbit with the Aurora station selected."),
+        (b"j", 2.6, "Press j to select Harbour. Watch the frequency change."),
+        (b"j", 2.5, "Press j again to switch to Solstice."),
+        (b" ", 2.3, "Press Space to freeze the waveform."),
+        (b"k", 2.3, "Press k to move back to Harbour while paused."),
+        (b" ", 2.6, "Press Space to resume the simulated signal."),
     ]:
+        now = time.monotonic()
+        ev.append([round(now - last, 5), "m", "step/" + instruction])
+        last = now
         if key:
             os.write(master, key)
         until = time.monotonic() + delay
@@ -119,6 +122,7 @@ try:
                 now = time.monotonic()
                 ev.append([round(now - last, 5), "o", text])
                 last = now
+    ev.append([round(time.monotonic() - last, 5), "o", "\x1b[0m"])
     os.write(master, b"q")
     for i in range(20):
         if proc.poll() is not None:
@@ -134,25 +138,100 @@ finally:
     os.close(master)
 assert "ORBIT" in "".join(row[2] for row in ev)
 save("orbit", ev, 72, 24)
+# Capture an interactive shell under a PTY. Only the commands below are typed.
+# Use a fixed prompt, no user profiles, and the same binary as the TUI takes.
 ev = []
-for key, args in [
-    ("first-command", ["-f", "standard", "ORBIT"]),
-    ("layouts", ["-k", "-f", "slant", "ORBIT"]),
-    ("align", ["-c", "-w", "72", "ORBIT"]),
-    ("templates", ["-T", "orbit.ftmp"]),
-    ("images", ["image", "console.png", "--width", "62", "--height", "18", "--color"]),
-]:
-    ev.extend([[0, "m", key], [0, "o", "\x1b[2J\x1b[H\x1b[38;2;108;247;205m$ "]])
-    ev.extend([0.065, "o", c] for c in "figby " + " ".join(args))
-    rendered = subprocess.check_output(
-        [figby, *args],
-        cwd=project if key in ("templates", "images") else "..",
-        text=True,
+master, slave = pty.openpty()
+fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 22, 72, 0, 0))
+prompt = b"$ "
+proc = subprocess.Popen(
+    ["/bin/sh", "-i"],
+    cwd=project,
+    stdin=slave,
+    stdout=slave,
+    stderr=slave,
+    preexec_fn=control_tty,
+    env={
+        "HISTFILE": "/dev/null",
+        "PS1": prompt.decode(),
+        "TERM": "xterm-256color",
+        "LC_ALL": "en_US.UTF-8",
+        "PATH": f"{figby.parent}:/bin:/usr/bin",
+        "FIGLET_FONTDIR": str(Path("../fonts").resolve()),
+        "HOME": str(project),
+    },
+)
+
+
+def read_until(suffix):
+    buf = b""
+    while not buf.endswith(suffix):
+        if not select.select([master], [], [], 5)[0]:
+            raise TimeoutError(buf[-120:])
+        buf += os.read(master, 65536)
+    return buf.decode()
+
+
+def command(label, cmd):
+    ev.append([0, "m", "step/" + label])
+    # Clear between examples using the terminal's own escape sequence.
+    ev.append([0, "o", "\x1b[2J\x1b[H" + shell_prompt])
+    for c in cmd:
+        os.write(master, c.encode())
+        ev.append([0.055, "o", read_until(c.encode())])
+    os.write(master, b"\n")
+    output = read_until(prompt)
+    assert "error:" not in output.lower() and "not found" not in output, output
+    ev.extend([[0.45, "o", output], [2.8, "o", "\x1b[0m"]])
+
+
+try:
+    shell_prompt = read_until(prompt)
+    ev.append([0, "m", "first-command"])
+    command("Run figby -v to verify the binary on your PATH.", "figby -v")
+    command("Check the standard font with a short word.", "figby -f standard ORBIT")
+    ev.append([0, "m", "hello"])
+    command("Render a greeting with the default font.", 'figby "Hello"')
+    command(
+        "Change the font to slant and compare the letters.", 'figby -f slant "Hello"'
     )
-    ev.extend(
-        [
-            [0.42, "o", "\r\n\x1b[0m" + rendered.replace("\n", "\r\n")],
-            [2.2, "o", "\x1b[0m"],
-        ]
+    ev.append([0, "m", "layouts"])
+    command("Use -W to keep the full width of each letter.", "figby -W -f slant ORBIT")
+    command(
+        "Switch to -k to remove gaps between the same letters.",
+        "figby -k -f slant ORBIT",
     )
+    ev.append([0, "m", "align"])
+    command("Centre the word inside a 72-column header.", "figby -c -w 72 ORBIT")
+    command("Pipe a status message to Figby on standard input.", "printf Ready | figby")
+    ev.append([0, "m", "templates"])
+    command(
+        "Inspect the canvas, title variable and placeholder in orbit.ftmp.",
+        "cat orbit.ftmp",
+    )
+    command(
+        "Run figby -T to put the banner above the status line.", "figby -T orbit.ftmp"
+    )
+    ev.append([0, "m", "images"])
+    command(
+        "Convert console.png to a 62 × 18 colour grid.",
+        "figby image console.png --width 62 --height 18 --color",
+    )
+    command(
+        "Compare the same screenshot in dithered braille.",
+        "figby image console.png -b --dither --width 52 --height 15",
+    )
+    os.write(master, b"exit\n")
+    for _ in range(30):
+        if proc.poll() is not None:
+            break
+        if select.select([master], [], [], 0.1)[0] and not os.read(master, 65536):
+            break
+    assert proc.wait(timeout=3) == 0
+finally:
+    if proc.poll() is None:
+        proc.terminate()
+    os.close(master)
+    os.close(slave)
+assert str(Path.home()) not in str(ev)
 save("cli", ev, 72, 22)

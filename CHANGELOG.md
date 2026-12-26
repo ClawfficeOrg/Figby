@@ -1,5 +1,18 @@
 # Changelog
 
+## [6.6.1] - 2026-12-25
+
+### Added
+- All 41 documentation pages now include a walkthrough with timed steps. Expand the current instruction to jump to a step or follow the numbered list in GIF mode.
+- Recorded all 16 tools in Figby, including selections, editable text, particles and lighting. New lessons cover masks, scripts, a Figmap save and a multilayer APNG export.
+
+### Changed
+- The editor walkthroughs and Astra videos now show Nerd Font icons alongside labels. The web player bundles the icons for viewers without a Nerd Font installed.
+- Updated the Circle, Fill, Polygon, Text and keyframe guides to match the editor controls.
+
+### Fixed
+- Seeking back to the first step keeps the replay clock in range. Command-line chapters stop before the next example clears the screen.
+
 ## [6.6.0] - 2026-12-25
 
 ### Added

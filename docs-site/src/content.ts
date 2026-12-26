@@ -40,7 +40,7 @@ add(
     ),
     section(
       "Your first banner",
-      "With Figby installed, give it a word. The built-in standard font works even without a local font collection. Try a short word first, then send the result to a file.",
+      "With Figby installed, give it a word. The built-in standard font works even without a local font collection. Try a short word, compare the slant font and send the result to a file.",
       'figby "Hello"\nfigby "Hello" > welcome.txt',
     ),
     section(
@@ -49,7 +49,7 @@ add(
     ),
     section(
       "About the recordings",
-      "The title scene is an original half-block terminal animation. Editor walkthroughs use Figby 6.6.0. Press play to run the recording locally with Ghostty Web, or switch to GIF. Replays display recorded output and never run shell commands.",
+      "The title scene is an original half-block terminal animation. Editor walkthroughs use Figby 6.6.1. Press play to watch with Ghostty Web. Expand the step below a recording and choose a timestamp to replay that action. In GIF mode, expand the same control for a written guide. Replays display recorded output and never run shell commands.",
     ),
   ],
 );
@@ -61,8 +61,8 @@ add(
   [
     section(
       "Build the binary",
-      "Install Rust and Git. These instructions use a POSIX shell and the Astra branch. Use the commit below to reproduce the editor in the recordings.",
-      'git clone --branch astra-redesign https://github.com/ClawfficeOrg/Figby.git\ncd Figby\ngit checkout 8d250a8\ncargo build --manifest-path figby-rs/Cargo.toml --release\nexport PATH="$PWD/figby-rs/target/release:$PATH"\nfigby -v',
+      "Install Rust and Git. These instructions use a POSIX shell and the Astra branch.",
+      'git clone --branch astra-redesign https://github.com/ClawfficeOrg/Figby.git\ncd Figby\ncargo build --manifest-path figby-rs/Cargo.toml --release\nexport PATH="$PWD/figby-rs/target/release:$PATH"\nfigby -v',
     ),
     section(
       "Make fonts available",
@@ -71,8 +71,8 @@ add(
     ),
     section(
       "Open the editor",
-      "Use a UTF-8 terminal with true colour. Start with 120 columns by 44 rows. If icons show as squares, select a Nerd Font or run the ASCII variant.",
-      "FIGBY_ICONS=ascii figby --tui",
+      "Use a UTF-8 terminal with true colour. Start with 120 columns by 44 rows. The recordings use a Nerd Font with icons and labels. Select a Nerd Font in your terminal, or use FIGBY_ICONS=ascii for text symbols.",
+      "figby --tui",
     ),
     section(
       "Try Docker",
@@ -85,7 +85,7 @@ add(
   "quickstart",
   "Quickstart",
   "Render a word, compare spacing and make your first editable canvas. Allow five minutes after installation.",
-  "cli",
+  "quickstart",
   [
     section(
       "Render a word",
@@ -153,7 +153,7 @@ add(
   "canvas",
   "Canvas & palette",
   "Build a sunset with horizontal strokes and exact colours.",
-  "build",
+  "sunset",
   [
     section(
       "Set the canvas size",
@@ -174,7 +174,7 @@ add(
   "layers",
   "Layers & masks",
   "Keep the background, lettering and moving parts independent.",
-  "composition",
+  "layers",
   [
     section(
       "Inspect the stack",
@@ -269,17 +269,17 @@ const tools: [Clip, string, string, string, string, string, string][] = [
     "circle",
     "Circle select",
     "C",
-    "Select a round or elliptical region inside a bounding box.",
-    "Drag across opposite corners of the region. The ellipse fits inside that box.",
-    "Enclose the sun with a wide rectangle. Copy it to a new layer to compare a second sunset.",
-    "A visually circular selection usually needs more columns than rows.",
+    "Draw a circular selection by setting its centre and radius.",
+    "Press at the centre and drag outward. The distance from your starting point sets the radius in cells.",
+    "Start at the centre of the sun and drag five cells to the right. Release to keep the selection.",
+    "Terminal cells are taller than they are wide. For a wider outline, trace the edge with Lasso.",
   ],
   [
     "polygon",
     "Polygon select",
     "P",
     "Define a selection with straight edges and precise corners.",
-    "Click at least three vertices. Press Enter to close the shape or Escape to cancel the points.",
+    "Click at least three vertices. Click the starting point again to close the shape. With Layers open, Enter can toggle layer visibility.",
     "Click the three corners of a sail and a fourth point beside the mast. Close the selection and move it by one cell.",
     "Order the vertices around the perimeter to avoid crossing edges.",
   ],
@@ -288,8 +288,8 @@ const tools: [Clip, string, string, string, string, string, string][] = [
     "Fill",
     "G",
     "Replace a connected area in the current layer.",
-    "Choose a new colour and character. Click inside a closed region. Begin with the lowest threshold in Props.",
-    "Recolour the middle of the marker with ff718a. Compare the result with the same click on the empty space beside it.",
+    "Choose Brush, open Props and click Char. Enter # and confirm. Choose Fill and a colour. Fill follows connected cells with the same character. Using the same replacement character leaves the region unchanged.",
+    "Select Signals. Press h and enter ff718a. Click the gold marker to replace its connected blocks with pink # characters.",
     "If paint reaches the edge, undo and look for gaps on this layer. A line on another layer cannot contain the fill.",
   ],
   [
@@ -297,7 +297,7 @@ const tools: [Clip, string, string, string, string, string, string][] = [
     "Line",
     "I",
     "Draw a straight stroke between two endpoints.",
-    "Set the character and width in Props. Press at the first endpoint, drag to the second and release.",
+    "Set the character in Brush properties, then switch to Line to set the width. Press at the first endpoint, drag to the second and release.",
     "Draw a narrow antenna from column 33 to 52. Add a parallel horizontal rail two cells below it.",
     "Start with a single-cell width. Check both ends before increasing the width.",
   ],
@@ -324,7 +324,7 @@ const tools: [Clip, string, string, string, string, string, string][] = [
     "Spray",
     "A",
     "Scatter marks with a brush radius and density.",
-    "In Props raise the size and lower the density. Move the pointer as you drag to spread particles along a path.",
+    "In Props raise the size, change Char to a dot and lower the density. Move the pointer as you drag to spread particles along a path.",
     "Spray a short trail of stars above the title on its own layer. Try 20 percent density for the first pass.",
     "Use short passes so you can undo only the last cluster.",
   ],
@@ -333,8 +333,8 @@ const tools: [Clip, string, string, string, string, string, string][] = [
     "Text",
     "T",
     "Place editable text on top of a scene.",
-    "Select Text, click the desired origin and use the Text tab to enter a word. Press Enter to commit the block.",
-    "Place OK near the indicator. In Props, cycle the font, scale and justification to fit the space.",
+    "Select Text, open the Text tab in the right panel and type a word. Hover over the canvas to preview it, then click to place the block.",
+    "Place OK near the indicator. In the Text tab, cycle the font, scale and justification to fit the space.",
     "Save a Figmap before using Rasterize. Rasterizing converts that block to cells for tools like Eraser.",
   ],
   [
@@ -392,7 +392,7 @@ add(
     ),
     section(
       "Make a second pose",
-      "Select the Planet layer, move it one cell and use the timeline arrows to review the poses. Uppercase K opens the keyframe editor. A captured frame alone does not create a transform keyframe.",
+      "Select the Planet layer, move it one cell and use the timeline arrows to review the poses. Open Props before pressing uppercase K to open the keyframe editor. Layers can capture K for linking. A captured frame alone does not create a transform keyframe.",
     ),
     section(
       "Animate a property",
@@ -417,7 +417,7 @@ add(
     ),
     section(
       "Mix visible layers",
-      "Speed cycles between 1×, 2× and 0.5×. Set Loop on each layer that should repeat. Play auditions one layer. Play all starts every visible track at zero. A completed one-shot restores the original pixels.",
+      "Speed cycles between 1×, 2× and 0.5×. Set Loop on each layer that should repeat. Play auditions one layer. Play all (All in compact layouts) starts every visible track at zero. A completed one-shot restores the original pixels.",
     ),
     section(
       "Keep editing",
@@ -455,7 +455,7 @@ add(
   [
     section(
       "Try the editor",
-      "With a drawing open, press F6. Enter a single expression in the script editor. Ctrl+R runs it against the current screen. The canvas target keeps the effect off the menus.",
+      "With a drawing open, press F6. Ctrl+R replays the sample sequence. Press Escape, then F7 to try the expression below. Press Enter to run it. The canvas target keeps the effect off the menus.",
       "fx::coalesce(800).with_area(canvas)",
     ),
     section(
@@ -495,7 +495,7 @@ add(
   "export",
   "Export & playback",
   "Choose a still, animated image or a terminal-native playback file.",
-  "ensemble",
+  "export",
   [
     section(
       "Export an image",
@@ -564,16 +564,16 @@ add(
   "settings",
   "Configuration",
   "Choose the icon set, captions, colour theme and initial brush.",
-  "tour",
+  "settings",
   [
     section(
       "Find the config",
       "Create config.toml inside $XDG_CONFIG_HOME/figby. When XDG_CONFIG_HOME is unset, use ~/.config/figby. Keep just one copy of each section.",
-      '[cli]\noutput_width = 80\n\n[tui]\nicons = "ascii"\ncontrols = "both"\ntheme = "astra"\nundo_limit = 200\n\n[tui.brush]\nsize = 1\ndensity = 35',
+      '[cli]\noutput_width = 80\n\n[tui]\nicons = "nerd"\ncontrols = "both"\ntheme = "astra"\nundo_limit = 200\n\n[tui.brush]\nsize = 1\ndensity = 35',
     ),
     section(
       "Fix missing icons",
-      "Choose a Nerd Font in the terminal or set FIGBY_ICONS=ascii. The environment variable wins over the icon preference. View → Cycle Controls switches between icons, labels and both. Its saved control-style file takes priority over the initial controls setting.",
+      "Choose a Nerd Font in the terminal or set FIGBY_ICONS=ascii. The web player includes its own icons. Downloaded casts use your terminal font. The environment variable wins over the icon preference. View → Cycle Controls switches between icons, labels and both. Its saved control-style file takes priority over the initial controls setting.",
     ),
     section(
       "Restore a familiar layout",
@@ -585,7 +585,7 @@ add(
   "shortcuts",
   "Keyboard shortcuts",
   "Shortcuts depend on the active panel. Uppercase letters matter.",
-  "tour",
+  "shortcuts",
   [
     section(
       "Welcome",
@@ -597,14 +597,14 @@ add(
     ),
     section(
       "Editor modes",
-      "Uppercase W changes the preview in font Overview. Uppercase K opens keyframes and uppercase G enters lighting in the image editor. F6 opens scripts, F7 runs an effect and F9 opens the graph. Text entry captures printable keys. Press Escape before changing tools.",
+      "Uppercase W changes the preview in font Overview. With Props open, uppercase K opens keyframes and uppercase G enters lighting in the image editor. F6 opens scripts, F7 runs an effect and F9 opens the graph. Text entry captures printable keys. Press Escape before changing tools.",
     ),
     section(
       "Tool keys",
       tools
         .map(([, title, key]) => key.toLowerCase() + "  " + title)
         .join("   ·   ") +
-        ". Use the toolbox or Tools menu if a focused panel consumes a key.",
+        ". Switch to Props or use the toolbox if Layers captures a key. For example, l in Layers toggles the lock.",
     ),
   ],
 );
@@ -614,7 +614,7 @@ add(
   "tutorials",
   "Build Orbit",
   "Build a miniature flight console in five lessons. Each step adds to the previous one, from the first glyph to a working keyboard interface.",
-  "interface",
+  "timeline",
   [
     section(
       "Project files",
@@ -622,7 +622,7 @@ add(
     ),
     section(
       "What you need",
-      "Use Figby 6.6.0, a UTF-8 terminal and Python 3.10 or newer with curses on macOS or Linux. The demo uses simulated station data and requires no network connection.",
+      "Use Figby 6.6.1, a UTF-8 terminal and Python 3.10 or newer with curses on macOS or Linux. The demo uses simulated station data and requires no network connection.",
     ),
   ],
   "/orbit.zip",

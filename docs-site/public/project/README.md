@@ -5,7 +5,7 @@ Python 3.10+ with curses is enough to run the console.
 
 1. Open this directory and run `python3 still.py` to inspect the banner.
 2. Run `python3 orbit.py`. Up and Down change the simulated station, Space pauses the chart and q exits.
-3. In Figby 6.6.0, press F at welcome to open `layout.figmap` or `motion.figmap`.
+3. In Figby 6.6.1, press F at welcome to open `layout.figmap` or `motion.figmap`.
    The second project has a looping sweep and coalescing planet. Choose Layer FX → Play all.
 4. Play the prebuilt intro with `figby play motion.figseq`. To start the app after one pass, use the following commands.
 

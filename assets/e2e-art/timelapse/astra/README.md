@@ -49,7 +49,7 @@ XDG_CONFIG_HOME="$demo" figby-rs/target/debug/figby --tui
 
 ## Re-record
 
-Use Python 3.10+, tmux and asciinema 3. The renderer uses agg, Menlo and
+Use Python 3.10+, tmux and asciinema 3. The renderer uses agg, ShureTechMono Nerd Font Mono and
 FFmpeg. Keep the working directory at the repository root. The following
 creates a separate drawing and records all six takes.
 
@@ -62,8 +62,7 @@ python3 -B "$driver/record.py" build effects tour studio ensemble controls
 The studio take reads the drawing created by the build take. It saves a
 separate `harbour-motion.figmap` beside the drawing and refuses to overwrite
 an existing copy. Ensemble reads the studio project and saves a separate
-Figmap and APNG. Controls reads the ensemble project. Use ShureTechMono
-Nerd Font Mono for the controls video and a Nerd Font to play its cast.
+Figmap and APNG. Controls reads the ensemble project. Use a Nerd Font to replay the casts in a local terminal. The docs player bundles the icons.
 
 Each take prints the raw cast path. Keep the sibling `.marks` file with it.
 To export one take, set `raw` to the printed path and run

@@ -396,7 +396,7 @@ def studio():
     time.sleep(2.4)
     click(133, 15)
     mark("Edit Sweep in the F9 graph")
-    click(26, 3)
+    click(30, 3)
     check("FX Graph")
     time.sleep(0.55)
     for _ in range(4):
@@ -613,14 +613,13 @@ for mode in sys.argv[1:] or ("build", "effects", "tour"):
             env={
                 "XDG_CONFIG_HOME": d,
                 "COLORTERM": "truecolor",
-                "FIGBY_ICONS": "nerd" if mode == "controls" else "ascii",
+                "FIGBY_ICONS": "nerd",
             },
         ) as app,
     ):
         config = Path(d) / "figby"
         config.mkdir()
-        if mode != "controls":
-            (config / "control-style").write_text("labels")
+        (config / "control-style").write_text("both")
         if mode == "tour":
             shutil.copyfile(art, config / "welcome.figseq")
         start = time.monotonic()

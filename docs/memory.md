@@ -29,3 +29,13 @@ set determines the glyphs independently of caption style.
 ## Documentation site
 
 The docs-site directory owns the TanStack Start guide registry, player and Docker deployment. Its Compose project serves localhost port 4173 separately from the root editor container. The Orbit course uses a 72 × 24 console and four editable layers.
+
+### Recorded walkthroughs
+
+All 41 documentation pages have distinct walkthroughs. The player reads
+175 timed instructions from the generated clip index. The two harbour tool
+takes are `tools` and `details`. See [the recording instructions](../docs-site/README.md#walkthroughs)
+for rehearsal, capture, rendering and verification.
+
+The 6.6.1 walkthroughs use Nerd Font icons with labels, including the shared
+Astra videos. The player uses the checked-in icon subset from the Figby map.

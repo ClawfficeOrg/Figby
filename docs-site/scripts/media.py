@@ -23,16 +23,34 @@ for file in [
         t += dt
         if k == "m":
             marks.append((t, d))
-    ranges = [(0, t, file.stem)]
-    if file.stem in ("tools", "font", "orbit", "timeline", "cli"):
-        for i, (a, name) in enumerate(marks):
-            b = marks[i + 1][0] if i + 1 < len(marks) else t
+    # Astra recordings label actions directly. In the manual, page markers
+    # divide each take and step/ markers are relative to that page.
+    chapters = file.parent == Path("recordings")
+    cuts = [(at, label) for at, label in marks if not label.startswith("step/")]
+    steps = [
+        (at, label.removeprefix("step/"))
+        for at, label in marks
+        if not chapters or label.startswith("step/")
+    ]
+    ranges = []
+    if not chapters or file.stem in ("timeline", "cli", "font", "orbit"):
+        ranges.append((0, t, file.stem))
+    if chapters:
+        for i, (a, name) in enumerate(cuts):
+            b = cuts[i + 1][0] if i + 1 < len(cuts) else t
             ranges.append((a, b, name))
     for start, end, name in ranges:
-        if file.stem == "tools" and not start:
-            continue
+        assert name not in index, name
+        cues = [
+            {"at": round(at - start, 4), "text": label}
+            for at, label in steps
+            if start <= at < end
+        ]
+        if cues:
+            cues[0]["at"] = 0
         index[name] = {
             "source": file.stem,
+            "steps": cues,
             "start": round(start, 4),
             "duration": round(end - start, 4),
             "cols": header["term"]["cols"],
@@ -52,7 +70,10 @@ def render(job):
     for line in lines[1:]:
         dt, k, d = json.loads(line)
         t += dt
-        if k != "o":
+        if k == "m" and t >= end:
+            break
+        # agg discards a trailing reset. Include that hold in the final frame.
+        if k != "o" or (file.stem == "cli" and d == "\x1b[0m"):
             continue
         if t <= start:
             init += d
@@ -74,13 +95,15 @@ def render(job):
                 "--line-height",
                 "1.2",
                 "--text-font-family",
-                "ShureTechMono Nerd Font Mono" if name == "controls" else "Menlo",
+                "ShureTechMono Nerd Font Mono"
+                if file.stem not in ("cli", "orbit", "dusk")
+                else "Menlo",
                 "--fps-cap",
                 "10",
                 "--idle-time-limit",
                 "120",
                 "--last-frame-duration",
-                str(max(2.2 if file.stem == "cli" else 0.3, end - last)),
+                str(max(0.3, end - last)),
                 src,
                 dest,
             ],
@@ -88,9 +111,20 @@ def render(job):
         )
         if name != "dusk":
             stamp = (end - start) * (0.67 if name != "font" else 0.56)
-            poster = out / (name + ".png")
-            if file.stem == "cli" and start > 0:
-                stamp = end - start - 2.26
+            poster = Path(tmp) / "poster.png"
+            if file.stem == "cli":
+                stamp = end - start - 1.5
+            if name in (
+                "brush",
+                "move",
+                "line",
+                "fill",
+                "spray",
+                "text",
+                "eyedropper",
+                "braille",
+            ):
+                stamp = end - start - 1.3
             subprocess.run(
                 [
                     "ffmpeg",
@@ -98,6 +132,8 @@ def render(job):
                     "error",
                     "-i",
                     dest,
+                    "-vf",
+                    "fps=10",
                     "-ss",
                     str(stamp),
                     "-frames:v",
@@ -108,6 +144,7 @@ def render(job):
                 check=True,
             )
             assert poster.is_file(), name
+            (out / (name + ".png")).write_bytes(poster.read_bytes())
         print(name, flush=True)
 
 
