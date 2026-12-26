@@ -25,6 +25,7 @@ impl TuiApp {
             Self::key_modal_dialogs,
             Self::key_timeline_popups,
             Self::key_palette_editor,
+            Self::key_palette_entry,
             Self::key_menu_bar,
             Self::key_font_editor_text_entry,
             // Script `on_key` bindings: after every modal and text-entry
@@ -37,15 +38,16 @@ impl TuiApp {
             // made Space ambiguous in live sessions (paint vs play depending on
             // whether frames existed).
             Self::key_lighting,
-            Self::key_layer_panel,
             Self::key_welcome,
+            // The emitter dialog owns arrows and Enter while the Layers tab is visible.
+            Self::key_emitter_panel,
+            Self::key_layer_panel,
             Self::key_editor_modes,
             Self::key_text_tool,
             Self::key_editor_state,
             Self::key_side_panel_tabs,
             Self::key_animation,
             Self::key_enter_lighting,
-            Self::key_emitter_panel,
             Self::key_canvas_view,
             Self::key_panel_toggles,
             Self::key_props_panel,
@@ -499,6 +501,12 @@ impl TuiApp {
         let code = key.code;
         let modifiers = key.modifiers;
         if self.welcome.screen.show {
+            if modifiers.difference(KeyModifiers::SHIFT).is_empty() {
+                if let Some(action) = self.welcome.screen.astra.key(code) {
+                    self.dispatch_welcome_action(action);
+                    return ControlFlow::Break(None);
+                }
+            }
             let recent_count = self.dialogs.recent_files.len();
             if let Some(action) = self
                 .welcome
@@ -890,13 +898,23 @@ impl TuiApp {
         ControlFlow::Continue(())
     }
 
+    // The hex field owns typed digits before editor and layer shortcuts.
+    fn key_palette_entry(&mut self, key: KeyEvent) -> KeyRoute {
+        if !self.editor.palette.is_typing() {
+            return ControlFlow::Continue(());
+        }
+        self.frame.dirty = true;
+        if key.code == KeyCode::Enter {
+            return self.key_palette(key);
+        }
+        self.editor.palette.handle_key(key.code);
+        ControlFlow::Break(None)
+    }
+
     /// Palette color selection (inline from old PaletteComponent).
     /// Skipped while any text-entry field is live (is_typing guard):
     /// x/f/h/z/arrows/Enter/Esc all collide with typed characters.
-    /// Exception: when the palette itself is in hex-entry mode
-    /// (custom_mode), still route keys to it so Enter/Escape can
-    /// confirm/cancel and reset the mode. Without this, the palette
-    /// deadlocks — is_typing() blocks the very keys that exit it.
+    /// The hex field delegates Enter here to emit ColorChanged.
     fn key_palette(&mut self, key: KeyEvent) -> KeyRoute {
         let code = key.code;
         if !self.is_typing() || self.editor.palette.is_typing() {
@@ -1231,6 +1249,30 @@ mod timeline_key_wiring_tests {
         app.ui.mode = AppMode::ImageEditor;
         app.animation.timeline_visible = true;
         app
+    }
+
+    #[test]
+    fn emitter_dialog_receives_input_above_layers() {
+        let mut app = app_with_visible_timeline();
+        app.side_panel.open = true;
+        app.side_panel.active_tab = crate::tui::side_panel::TabId::Layers;
+        app.animation.emitter_panel.open = true;
+        for code in [
+            KeyCode::Enter,
+            KeyCode::Char('1'),
+            KeyCode::Char('7'),
+            KeyCode::Enter,
+            KeyCode::Down,
+            KeyCode::Enter,
+            KeyCode::Char('2'),
+            KeyCode::Enter,
+            KeyCode::Esc,
+        ] {
+            let _ = app.handle_key_event(KeyEvent::new(code, KeyModifiers::NONE));
+        }
+        assert_eq!(app.animation.particle_system.config.spawn_rate, 17.);
+        assert_eq!(app.animation.particle_system.config.lifetime_min, 2.);
+        assert!(!app.animation.emitter_panel.open);
     }
 
     fn lighting_app_with_layers_tab() -> TuiApp {

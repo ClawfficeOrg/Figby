@@ -26,6 +26,7 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {
         "cols": {"type": "integer", "minimum": 80, "maximum": 240},
         "rows": {"type": "integer", "minimum": 24, "maximum": 100},
+        "keep_welcome": {"type": "boolean", "description": "Leave the opening screen visible for keyboard and mouse interaction."},
         "figmap": {"type": "string", "description": "Workspace-relative .figmap path"},
         "record": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
                    "description": "Cast basename; asciinema wraps figby --tui"}},
@@ -248,7 +249,8 @@ def launch(args):
     }
     tmux("set-option", "-t", SERVER_NAME, "window-size", "manual")
     time.sleep(2.0)
-    tmux("send-keys", "-t", SERVER_NAME, "Escape")
+    if not args.get("keep_welcome") or args.get("figmap"):
+        tmux("send-keys", "-t", SERVER_NAME, "Escape")
     time.sleep(0.2)
     if args.get("figmap"):
         open_figmap(args["figmap"])

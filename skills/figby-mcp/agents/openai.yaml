@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figby MCP"
+  short_description: "Drive and record the Figby terminal editor over MCP"
+  default_prompt: "Use $figby-mcp to open Figby and record a terminal animation."

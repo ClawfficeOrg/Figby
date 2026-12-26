@@ -727,11 +727,11 @@ fn test_default_font_embedded_fallback() {
         .output()
         .unwrap();
     assert_eq!(out.stdout, expected.stdout);
-    // Other fonts still have to exist.
+    // System fallback directories may contain slant even with an empty FIGLET_FONTDIR.
     let missing = Command::new(figby_binary())
         .current_dir(empty.path())
         .env("FIGLET_FONTDIR", empty.path())
-        .args(["-f", "slant", "Hi"])
+        .args(["-f", "figby-test-missing-nonstandard-font", "Hi"])
         .output()
         .unwrap();
     assert!(!missing.status.success());

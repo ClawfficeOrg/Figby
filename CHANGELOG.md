@@ -1,5 +1,15 @@
 # Changelog
 
+## [6.4.0] - 2026-12-25
+
+### Added
+- Astra offers three animated welcome scenes, automatic tab-based switching, a custom Figseq slot and a Classic fallback. Press W to choose a scene and remember it for next time.
+- The Figby MCP skill and launch option `keep_welcome` support recording the opening menu. The Astra example includes three chaptered recordings and an editable harbour project.
+
+### Fixed
+- Palette hex fields and the particle emitter dialog receive input before conflicting editor shortcuts.
+- Classic safely truncates Unicode recent paths. The CLI recognises a Windows-style FIGLET.exe invocation on Unix.
+
 ## [6.3.0] - 2026-11-12
 
 ### Added

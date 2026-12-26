@@ -738,9 +738,11 @@ mod open_in_new_tab_tests {
             app.editor.palette.is_typing(),
             "still in hex mode after digits"
         );
-        // Escape cancels.
-        let _ = app.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
-        assert!(!app.editor.palette.is_typing(), "Escape cancels hex input");
+        let _ = app.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        assert_eq!(
+            app.editor.palette.selected_color,
+            Some(ratatui::style::Color::Rgb(7, 11, 24))
+        );
     }
 
     #[test]

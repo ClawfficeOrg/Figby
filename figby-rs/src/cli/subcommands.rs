@@ -186,6 +186,8 @@ pub(crate) fn is_subcommand_invocation(argv: &[OsString]) -> bool {
         .map(std::path::Path::new)
         .and_then(|p| p.file_stem())
         .and_then(|s| s.to_str())
+        // Unix Path treats backslashes in a Windows argv[0] as literal characters.
+        .and_then(|stem| stem.rsplit('\\').next())
         .unwrap_or("");
     !invoked_as.eq_ignore_ascii_case("figlet")
 }

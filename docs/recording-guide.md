@@ -28,7 +28,7 @@ Prereqs: `tmux`, `asciinema` (3.x), `agg` on PATH; a fresh `cargo build --manife
 
 | Tool | Args | Notes |
 |---|---|---|
-| `launch` | `cols` 80–240, `rows` 24–100 (default 140×50), `figmap` (repo-relative), `record` (cast basename) | `record` writes `assets/e2e-art/recordings/<name>.cast`. Refuses if `.cast` **or** `.gif` already exists — pick a new name (`-v7`), never delete someone's recording. |
+| `launch` | `cols` 80–240, `rows` 24–100 (default 140×50), `figmap` (repo-relative), `record` (cast basename), `keep_welcome` (bool) | Set `keep_welcome: true` to interact with the opening menu. Supplying `figmap` always skips the menu. `record` writes `assets/e2e-art/recordings/<name>.cast`. Refuses if `.cast` **or** `.gif` already exists — pick a new name (`-v7`), never delete someone's recording. |
 | `keypress` | `key` | `Enter Escape Tab Space Backspace Delete Up Down Left Right Home End PageUp PageDown F1..F12`, `C-a`..`C-z`, or one printable char. **No Alt combos.** |
 | `type_text` | `text` (≤4096) | Literal text. Use for Alt (`"\x1b" + "f"` = Alt+F), Backspace (`"\x7f"`), Shift+arrows (`"\x1b[1;2B"` = Shift+Down, `...A` up). |
 | `mouse` | `x`, `y` (0-based col,row), `action` = `down up move wheel_up wheel_down`, `button` | `move` **with** `button` = drag (SGR 32+b); without = hover. `up` must repeat the real button. A click = move, down, up. |

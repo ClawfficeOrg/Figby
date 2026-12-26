@@ -6,6 +6,7 @@ impl TuiApp {
     pub(super) fn dispatch_welcome_action(&mut self, action: welcome::WelcomeAction) {
         use welcome::WelcomeAction;
         match action {
+            WelcomeAction::Redraw => self.frame.dirty = true,
             WelcomeAction::Dismiss => {
                 self.welcome.screen.show = false;
                 self.welcome.fx = None;

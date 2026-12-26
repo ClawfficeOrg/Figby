@@ -1,3 +1,5 @@
+mod astra;
+mod scene;
 use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEventKind};
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
@@ -32,6 +34,7 @@ const IMAGE_ACTIONS: &[(&str, char, &str)] = &[
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WelcomeAction {
+    Redraw,
     Dismiss,
     OpenRecent(usize),
     Open,
@@ -54,6 +57,7 @@ pub enum WelcomeAction {
 }
 
 pub struct WelcomeScreen {
+    pub(crate) astra: astra::Astra,
     pub show: bool,
     pub scroll_offset: usize,
     mascot_lines: Vec<Line<'static>>,
@@ -89,6 +93,7 @@ impl WelcomeScreen {
         let title_lines_small = ascii_fallback_title();
         Self {
             show: true,
+            astra: astra::Astra::new(crate::config::config_dir().as_deref()),
             scroll_offset: 0,
             mascot_lines,
             mascot_width,
@@ -167,12 +172,18 @@ impl WelcomeScreen {
         icons: &BTreeMap<String, String>,
     ) {
         frame.render_widget(Clear, area);
+        if self
+            .astra
+            .render(frame.buffer_mut(), area, recent_files, version)
+        {
+            return;
+        }
 
         let welcome_area = centered_welcome(area);
         frame.render_widget(Clear, welcome_area);
 
         let block = Block::default()
-            .title(format!(" Welcome to Figby  v{version} "))
+            .title(format!(" Welcome to Figby  v{version}  [W] Switch scene "))
             .borders(Borders::ALL)
             .style(Style::default().fg(theme.general.primary));
         let inner = block.inner(welcome_area);
@@ -302,7 +313,13 @@ impl WelcomeScreen {
                 let display = path.to_string_lossy();
                 let max_w = inner.width.saturating_sub(5) as usize;
                 let label = if display.len() > max_w {
-                    format!("…{}", &display[display.len().saturating_sub(max_w)..])
+                    format!(
+                        "…{}",
+                        display
+                            .chars()
+                            .skip(display.chars().count().saturating_sub(max_w))
+                            .collect::<String>()
+                    )
                 } else {
                     display.to_string()
                 };

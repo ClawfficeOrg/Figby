@@ -300,6 +300,11 @@ checklist) — don't batch multiple tasks into one unverified pass.
 
 ---
 
+## Phase 8.7 — Welcome screens
+
+- [x] `8.7.1` Add Astra, switchable scenes, Classic fallback and a custom
+  Figseq slot. Record a layered artwork build and a welcome screen tour.
+
 ## Verification
 
 - Run `cargo build`, `cargo test`, `cargo clippy`, `cargo fmt` after every

@@ -153,6 +153,20 @@ impl TuiApp {
         if !self.welcome.screen.show {
             return false;
         }
+        if self.ui.show_keybindings {
+            return true;
+        }
+        if self.welcome.screen.astra.active {
+            if let Some(action) =
+                self.welcome
+                    .screen
+                    .astra
+                    .mouse(mouse.column, mouse.row, mouse.kind)
+            {
+                self.dispatch_welcome_action(action);
+            }
+            return true;
+        }
         let recent_count = self.dialogs.recent_files.len();
         let (action, hover_dirty) =
             self.welcome

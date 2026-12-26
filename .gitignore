@@ -49,4 +49,5 @@ work/
 assets/e2e-art/timelapse/*.figmap
 assets/e2e-art/timelapse/raw/
 assets/e2e-art/recordings/*-raw.cast
+assets/e2e-art/recordings/*-raw.marks
 .infisical.yaml

@@ -107,6 +107,23 @@ toolbox, tabs and layer panel show empty boxes. To use plain ASCII instead,
 set `FIGBY_ICONS=ascii`, or put `icons = "ascii"` under `[tui]` in the
 config file. The environment variable wins over the config file.
 
+### Astra welcome screen
+
+At 88 columns by 26 rows or larger, use **Tab** or **← →** to switch
+between Create, Open, Import and Recent. Recent appears when you have files
+to reopen. Use **↑ ↓** and **Enter**, or click a row. **Esc** dismisses the menu.
+
+Press **W** to switch from Auto to Afterglow, Orbit, Firefly, Custom (if
+available), Classic and back to Auto. Auto changes the illustration with the
+tab. Figby remembers the choice in `welcome-screen` beside `config.toml`.
+An asterisk means Figby could not save the choice. Smaller terminals always
+use Classic.
+
+To display your own art, bake a Figmap and place the result beside
+`config.toml` as `welcome.figseq`. Restart Figby and press **W** until Custom
+appears. The card supports up to 64×30 cells, 300 frames and 8 MiB. Animation
+loops automatically. See the [editable harbour and recordings](assets/e2e-art/timelapse/astra/).
+
 ### Config file
 
 `$XDG_CONFIG_HOME/figby/config.toml` (default `~/.config/figby/config.toml`).
@@ -329,7 +346,7 @@ copy it:
 Active development — a safe, idiomatic Rust FIGlet port that has grown into
 a full ASCII-art TUI editor.
 
-**Version identity:** the Cargo package version (currently `6.2.x`, see
+**Version identity:** the Cargo package version (currently `6.4.0`, see
 `CHANGELOG.md`) is the canonical release version. `7.0.x` git tags are
 milestone markers for the animation-editor line, not package versions — the
 package continued on the `6.0.x` hardening line after `7.0.0-rc.1`.

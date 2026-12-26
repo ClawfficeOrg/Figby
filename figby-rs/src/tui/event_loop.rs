@@ -82,10 +82,14 @@ impl TuiApp {
                     && now.saturating_duration_since(self.frame.last_draw_time)
                         >= p.frame_interval()
             });
-            // Welcome title animation: redraw ~12 fps while the dialog is up.
+            // Astra moves particles at 24 fps. The classic title uses 12 fps.
             let welcome_anim_due = self.welcome.screen.show
                 && now.saturating_duration_since(self.frame.last_draw_time)
-                    >= Duration::from_millis(80);
+                    >= Duration::from_millis(if self.welcome.screen.astra.active {
+                        41
+                    } else {
+                        80
+                    });
             let needs_redraw = match self.ctx.render_mode {
                 RenderMode::Fast => true,
                 RenderMode::Dirty => {
